@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÉireFlash • Inglês para Agricultura Irlandesa & Multi-Temas</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            emerald: {
+              850: '#064e3b',
+              950: '#022c22',
+            },
+            cream: '#FAF9F5',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos personalizados para Flip 3D e scrollbar suave */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Animação sutil ao trocar de card */
+    @keyframes cardSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-card-in {
+      animation: cardSlideIn 0.32s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(16, 185, 129, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(16, 185, 129, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-[#FAF9F5] text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast / Notificação Flutuante (Substitui alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Barra de Navegação Superior -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Logo & Identidade -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+          <i class="fa-solid fa-clover text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight leading-none text-slate-900 dark:text-white flex items-center gap-1.5">
+            ÉireFlash <span class="text-[11px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">SRS Pro</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Inglês Rural Irlandês & Multi-Temas</p>
+        </div>
+      </div>
+
+      <!-- Seletor de Deck Ativo -->
+      <div class="flex-1 max-w-md mx-2">
+        <div class="relative flex items-center">
+          <i class="fa-solid fa-layer-group absolute left-3 text-emerald-600 dark:text-emerald-400 text-sm pointer-events-none"></i>
+          <select id="deck-selector" aria-label="Selecionar Baralho" class="w-full pl-9 pr-8 py-2 text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer truncate">
+            <!-- Preenchido via JS -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas & Status -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Streak Badge -->
+        <div title="Dias seguidos estudando" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold">
+          <i class="fa-solid fa-fire text-amber-500"></i>
+          <span id="streak-count">1</span>d
+        </div>
+
+        <!-- Botão Novo Deck -->
+        <button onclick="openModal('modal-new-deck')" title="Criar novo baralho/tema" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-folder-plus"></i>
+          <span class="hidden lg:inline">Novo Tema</span>
+        </button>
+
+        <!-- Botão Importar/Exportar -->
+        <button onclick="openModal('modal-import-export')" title="Importar ou Exportar JSON/CSV" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i class="fa-solid fa-file-arrow-up"></i>
+        </button>
+
+        <!-- Toggle Dark Mode -->
+        <button id="theme-toggle" title="Alternar Tema Claro/Escuro" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-barra de Controles de Estudo, Áudio e Navegação -->
+  <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Abas de Modo de Estudo -->
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm">
+          <i class="fa-solid fa-clone"></i> Flashcards
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
+          <i class="fa-solid fa-bolt"></i> Quiz Rápido
+        </button>
+        <button onclick="switchTab('glossary')" id="tab-glossary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
+          <i class="fa-solid fa-book-open"></i> Glossário & Cards
+        </button>
+        <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
+          <i class="fa-solid fa-chart-pie"></i> Progresso
+        </button>
+      </div>
+
+      <!-- Controles de Voz (TTS) & Direção -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <!-- Direção do Card -->
+        <button id="direction-toggle" onclick="toggleDirection()" title="Inverter Frente/Verso (Inglês -> Português ou Português -> Inglês)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-right-left text-emerald-600"></i>
+          <span id="direction-label">EN → PT</span>
+        </button>
+
+        <!-- Seletor de Sotaque TTS -->
+        <div class="flex items-center gap-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1">
+          <i class="fa-solid fa-volume-high text-emerald-600"></i>
+          <select id="voice-accent" aria-label="Sotaque da Voz" class="bg-transparent font-medium focus:outline-none cursor-pointer text-slate-700 dark:text-slate-200">
+            <option value="en-IE">🇮🇪 Irlandês (en-IE)</option>
+            <option value="en-GB">🇬🇧 Britânico (en-GB)</option>
+            <option value="en-US">🇺🇸 Americano (en-US)</option>
+          </select>
+        </div>
+
+        <!-- Velocidade TTS -->
+        <button id="speed-toggle" onclick="toggleSpeechSpeed()" title="Velocidade da pronúncia" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono font-semibold transition">
+          1.0x
+        </button>
+
+        <!-- Botão Adicionar Card -->
+        <button onclick="openCardModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white font-semibold flex items-center gap-1.5 transition shadow-sm">
+          <i class="fa-solid fa-plus"></i> Adicionar Card
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- ABA 1: FLASHCARDS COM REPETIÇÃO ESPAÇADA (SRS)                      -->
+    <!-- =================================================================== -->
+    <section id="view-flashcards" class="space-y-6">
+      
+      <!-- Barra de Filtros Rápidos + Contadores da Fila -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Filtrar Nível:</span>
+          <button onclick="setStudyLevelFilter('ALL')" data-level="ALL" class="level-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">Todos</button>
+          <button onclick="setStudyLevelFilter('Intermediário')" data-level="Intermediário" class="level-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Intermediário (B1/B2)</button>
+          <button onclick="setStudyLevelFilter('Avançado')" data-level="Avançado" class="level-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Avançado (C1/C2)</button>
+        </div>
+
+        <!-- Fila de Hoje -->
+        <div class="flex items-center gap-4 text-xs font-semibold">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+            <span class="text-slate-500 dark:text-slate-400">Novos:</span>
+            <span id="queue-new" class="font-bold text-slate-800 dark:text-white">0</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span class="text-slate-500 dark:text-slate-400">Revisar Hoje:</span>
+            <span id="queue-due" class="font-bold text-slate-800 dark:text-white">0</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-slate-500 dark:text-slate-400">Dominados:</span>
+            <span id="queue-mastered" class="font-bold text-slate-800 dark:text-white">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Área Central do Card 3D -->
+      <div id="flashcard-stage" class="max-w-3xl mx-auto">
+        
+        <!-- Container Perspectiva 3D -->
+        <div id="card-wrapper" class="perspective-1000 w-full min-h-[410px] sm:min-h-[440px] cursor-pointer select-none" onclick="flipCard()">
+          <div id="card-inner" class="transform-style-3d relative w-full h-full min-h-[410px] sm:min-h-[440px]">
+            
+            <!-- FRENTE DO CARD -->
+            <div id="card-front" class="backface-hidden absolute inset-0 w-full h-full bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-black/40 p-6 sm:p-10 flex flex-col justify-between">
+              
+              <!-- Topo Frente: Badges + Botão Áudio -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="front-level-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+                    Intermediário
+                  </span>
+                  <span id="front-category-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    Dairy Farming
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button onclick="event.stopPropagation(); openCardModal(currentCard?.id)" title="Editar este card" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition">
+                    <i class="fa-solid fa-pen text-xs"></i>
+                  </button>
+                  <button onclick="event.stopPropagation(); speakCurrentTerm()" title="Ouvir pronúncia (Tecla R)" class="w-11 h-11 rounded-full bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 dark:hover:bg-emerald-900 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center transition shadow-sm">
+                    <i class="fa-solid fa-volume-high text-base"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Centro Frente: Termo Principal -->
+              <div class="my-auto text-center py-6 space-y-3">
+                <p id="front-prompt-hint" class="text-xs uppercase tracking-widest font-semibold text-slate-400">Termo / Expressão</p>
+                <h2 id="front-main-text" class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight tracking-tight">
+                  Carregando...
+                </h2>
+                <p id="front-ipa" class="font-mono text-sm sm:text-base text-emerald-600 dark:text-emerald-400 font-medium">
+                  /ˈmɪlkɪŋ ˈpɑːrlər/
+                </p>
+              </div>
+
+              <!-- Rodapé Frente: Instrução de Virar -->
+              <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs text-slate-400">
+                <span><i class="fa-regular fa-keyboard mr-1"></i> Pressione <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-700 font-mono text-[11px]">Espaço</kbd> para virar</span>
+                <span class="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  Clique para ver resposta <i class="fa-solid fa-rotate"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- VERSO DO CARD -->
+            <div id="card-back" class="backface-hidden rotate-y-180 absolute inset-0 w-full h-full bg-white dark:bg-slate-900 rounded-3xl border-2 border-emerald-500/40 dark:border-emerald-600/40 shadow-xl shadow-emerald-950/10 dark:shadow-black/50 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+              
+              <!-- Topo Verso: Termo Original + Áudio -->
+              <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 id="back-term" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Milking parlour</h3>
+                    <span id="back-ipa" class="font-mono text-xs text-emerald-600 dark:text-emerald-400">/ˈmɪlkɪŋ ˈpɑːrlər/</span>
+                  </div>
+                  <p id="back-translation" class="text-xl sm:text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">
+                    Sala de ordenha
+                  </p>
+                </div>
+
+                <button onclick="event.stopPropagation(); speakCurrentTerm()" title="Ouvir termo" class="shrink-0 w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center transition">
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+              </div>
+
+              <!-- Meio Verso: Exemplo em Contexto Real + Nota Cultural/Técnica -->
+              <div class="my-auto py-3 space-y-3 text-left">
+                <!-- Caixa de Exemplo Real -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      <i class="fa-solid fa-quote-left mr-1 text-emerald-500"></i> Exemplo na Prática
+                    </span>
+                    <button onclick="event.stopPropagation(); speakCurrentExample()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                      <i class="fa-solid fa-play text-[10px]"></i> Ouvir frase
+                    </button>
+                  </div>
+                  <p id="back-example-en" class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                    "We have to wash down the herringbone milking parlour right after the morning milking."
+                  </p>
+                  <p id="back-example-pt" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 italic">
+                    "Temos que lavar a sala de ordenha espinha-de-peixe logo após a ordenha da manhã."
+                  </p>
+                </div>
+
+                <!-- Nota Cultural / Técnica Irlandesa -->
+                <div id="back-note-box" class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 flex items-start gap-2.5">
+                  <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 text-sm"></i>
+                  <div class="text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
+                    <span class="font-bold">Nota Técnica / Cultural: </span>
+                    <span id="back-note">Na Irlanda, a maioria das fazendas leiteiras utiliza sistemas "herringbone" (espinha de peixe) ou "rotary" (carrossel).</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rodapé Verso -->
+              <div class="pt-2 flex items-center justify-between text-[11px] text-slate-400">
+                <span id="back-srs-info">Intervalo atual: Novo card</span>
+                <span>Avalie sua memória abaixo ↓</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Estado Vazio / Parabéns (Quando zerar a fila) -->
+        <div id="empty-queue-state" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-10 text-center space-y-4 shadow-lg">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Sessão Concluída!</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            Você revisou todos os cards pendentes para este filtro. Você pode praticar novamente em modo livre ou mudar para o Quiz Rápido.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="practiceAllCards()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition">
+              <i class="fa-solid fa-shuffle mr-1.5"></i> Revisar Todos em Modo Livre
+            </button>
+            <button onclick="switchTab('quiz')" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 text-sm font-bold transition">
+              <i class="fa-solid fa-bolt mr-1.5 text-amber-500"></i> Ir para Quiz Rápido
+            </button>
+          </div>
+        </div>
+
+        <!-- Botões de Avaliação SRS (Repetição Espaçada) -->
+        <div id="srs-controls" class="mt-6">
+          <!-- Botão antes de virar -->
+          <div id="flip-cta-bar" class="flex justify-center">
+            <button onclick="flipCard()" class="w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-eye"></i> Mostrar Resposta
+            </button>
+          </div>
+
+          <!-- 4 Botões Anki após virar -->
+          <div id="rating-buttons-bar" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button onclick="rateCard(1)" class="group p-3 rounded-2xl bg-rose-50 hover:bg-rose-600 dark:bg-rose-950/50 dark:hover:bg-rose-600 border border-rose-200 dark:border-rose-800 text-rose-700 hover:text-white dark:text-rose-300 dark:hover:text-white transition flex flex-col items-center shadow-sm">
+              <span class="text-xs font-mono opacity-70 mb-0.5">[1]</span>
+              <span class="font-extrabold text-sm">Errei</span>
+              <span id="interval-1" class="text-xs font-medium opacity-80 mt-0.5">1 min</span>
+            </button>
+
+            <button onclick="rateCard(2)" class="group p-3 rounded-2xl bg-amber-50 hover:bg-amber-500 dark:bg-amber-950/50 dark:hover:bg-amber-600 border border-amber-200 dark:border-amber-800 text-amber-700 hover:text-white dark:text-amber-300 dark:hover:text-white transition flex flex-col items-center shadow-sm">
+              <span class="text-xs font-mono opacity-70 mb-0.5">[2]</span>
+              <span class="font-extrabold text-sm">Difícil</span>
+              <span id="interval-2" class="text-xs font-medium opacity-80 mt-0.5">12 horas</span>
+            </button>
+
+            <button onclick="rateCard(3)" class="group p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-600 border border-emerald-200 dark:border-emerald-800 text-emerald-700 hover:text-white dark:text-emerald-300 dark:hover:text-white transition flex flex-col items-center shadow-sm">
+              <span class="text-xs font-mono opacity-70 mb-0.5">[3]</span>
+              <span class="font-extrabold text-sm">Bom</span>
+              <span id="interval-3" class="text-xs font-medium opacity-80 mt-0.5">1 dia</span>
+            </button>
+
+            <button onclick="rateCard(4)" class="group p-3 rounded-2xl bg-sky-50 hover:bg-sky-600 dark:bg-sky-950/50 dark:hover:bg-sky-600 border border-sky-200 dark:border-sky-800 text-sky-700 hover:text-white dark:text-sky-300 dark:hover:text-white transition flex flex-col items-center shadow-sm">
+              <span class="text-xs font-mono opacity-70 mb-0.5">[4]</span>
+              <span class="font-extrabold text-sm">Fácil</span>
+              <span id="interval-4" class="text-xs font-medium opacity-80 mt-0.5">4 dias</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 2: QUIZ RÁPIDO DE MÚLTIPLA ESCOLHA                              -->
+    <!-- =================================================================== -->
+    <section id="view-quiz" class="hidden max-w-2xl mx-auto space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-lg space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Desafio de Reflexo</span>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Quiz Múltipla Escolha</h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400 block">Pontuação da Sessão</span>
+            <span id="quiz-score" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">0 / 0</span>
+          </div>
+        </div>
+
+        <div id="quiz-question-box" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="quiz-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Categoria</span>
+            <button onclick="speakQuizTerm()" class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-volume-high"></i> Ouvir
+            </button>
+          </div>
+
+          <div class="py-3">
+            <h3 id="quiz-term" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Silage pit</h3>
+            <p id="quiz-ipa" class="font-mono text-xs text-emerald-600 dark:text-emerald-400 mt-1">/ˈsaɪlɪdʒ pɪt/</p>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-3">
+            <!-- Opções geradas via JS -->
+          </div>
+        </div>
+
+        <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-sm font-medium"></div>
+
+        <div class="flex justify-end pt-2">
+          <button id="quiz-next-btn" onclick="generateQuizQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow">
+            Próxima Pergunta <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 3: GLOSSÁRIO PESQUISÁVEL & GERENCIAMENTO DE CARDS               -->
+    <!-- =================================================================== -->
+    <section id="view-glossary" class="hidden space-y-5">
+      
+      <!-- Barra de Busca e Filtros -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="relative sm:col-span-2">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <input id="glossary-search" oninput="renderGlossary()" type="text" placeholder="Buscar termo em inglês, tradução, exemplo ou nota..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        </div>
+
+        <select id="glossary-level-filter" onchange="renderGlossary()" class="px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Todos os Níveis</option>
+          <option value="Intermediário">Intermediário (B1/B2)</option>
+          <option value="Avançado">Avançado (C1/C2)</option>
+        </select>
+
+        <select id="glossary-category-filter" onchange="renderGlossary()" class="px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Todas as Categorias</option>
+        </select>
+      </div>
+
+      <!-- Contador e Ação de Excluir Deck Customizado -->
+      <div class="flex items-center justify-between px-1">
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+          Exibindo <span id="glossary-count" class="text-slate-900 dark:text-white font-bold">0</span> cards neste tema
+        </p>
+        <button id="delete-deck-btn" onclick="deleteCurrentDeck()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1">
+          <i class="fa-solid fa-trash"></i> Excluir este Tema
+        </button>
+      </div>
+
+      <!-- Lista de Cards -->
+      <div id="glossary-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Cards renderizados via JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ABA 4: DASHBOARD DE PROGRESSO & ESTATÍSTICAS                        -->
+    <!-- =================================================================== -->
+    <section id="view-stats" class="hidden space-y-6">
+      
+      <!-- Cards de Métricas Principais -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold text-slate-400 uppercase">Total no Tema</span>
+          <p id="stat-total" class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Cards cadastrados</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold text-slate-400 uppercase">Dominados (SRS)</span>
+          <p id="stat-mastered" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+          <span id="stat-mastered-pct" class="text-xs text-slate-500 font-medium">0% do baralho</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold text-slate-400 uppercase">Revisões Hoje</span>
+          <p id="stat-reviewed-today" class="text-3xl font-extrabold text-amber-500 mt-1">0</p>
+          <span class="text-xs text-slate-500 font-medium">Meta diária: 20 cards</span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs font-semibold text-slate-400 uppercase">Sequência (Streak)</span>
+          <p id="stat-streak" class="text-3xl font-extrabold text-orange-500 mt-1">1 dia</p>
+          <span class="text-xs text-slate-500 font-medium">Consistência é a chave</span>
+        </div>
+      </div>
+
+      <!-- Progresso por Nível e Categoria -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Domínio por Nível de Proficiência</h3>
+          <div id="stats-level-bars" class="space-y-4">
+            <!-- Barras preenchidas via JS -->
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Distribuição por Categoria</h3>
+          <div id="stats-category-bars" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+            <!-- Barras preenchidas via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Resetar Progresso -->
+      <div class="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h4 class="font-bold text-sm text-rose-900 dark:text-rose-300">Zona de Manutenção de Dados</h4>
+          <p class="text-xs text-rose-700/80 dark:text-rose-400/80">Restaura os baralhos originais de fábrica caso tenha apagado algo acidentalmente.</p>
+        </div>
+        <button onclick="resetFactoryDefaults()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0">
+          Restaurar Padrões de Fábrica
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADICIONAR / EDITAR CARD                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-card" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-card-title" class="text-xl font-extrabold text-slate-900 dark:text-white">Adicionar Novo Card</h3>
+        <button onclick="closeModal('modal-card')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="card-form" onsubmit="saveCardForm(event)" class="space-y-4">
+        <input type="hidden" id="edit-card-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Termo / Frase em Inglês *</label>
+            <input id="input-term" required type="text" placeholder="Ex: Somatic cell count" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Transcrição Fonética (IPA)</label>
+            <input id="input-ipa" type="text" placeholder="Ex: /səˈmætɪk sɛl kaʊnt/" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tradução em Português *</label>
+          <input id="input-translation" required type="text" placeholder="Ex: Contagem de células somáticas (CCS)" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nível</label>
+            <select id="input-level" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Intermediário">Intermediário (B1/B2)</option>
+              <option value="Avançado">Avançado (C1/C2)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Categoria / Subtema</label>
+            <input id="input-category" type="text" placeholder="Ex: Dairy Farming" value="Geral" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Frase de Exemplo (Inglês) *</label>
+          <textarea id="input-example-en" required rows="2" placeholder="Ex: High somatic cell count can lead to penalties from the co-op." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tradução do Exemplo (Português)</label>
+          <textarea id="input-example-pt" rows="2" placeholder="Ex: Uma alta contagem de células somáticas pode gerar penalidades da cooperativa." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nota Cultural / Dica Técnica</label>
+          <textarea id="input-note" rows="2" placeholder="Contexto prático, gíria local ou explicação técnica..." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-card')" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">Salvar Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CRIAR NOVO DECK / TEMA                                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-new-deck" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Criar Novo Tema / Baralho</h3>
+        <button onclick="closeModal('modal-new-deck')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Crie baralhos personalizados para qualquer área: Medicina, Construção Civil, Gastronomia, Entrevistas de Emprego, etc.
+      </p>
+      <form onsubmit="createNewDeck(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nome do Tema *</label>
+          <input id="new-deck-name" required type="text" placeholder="Ex: Construção Civil na Irlanda" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Descrição Curta</label>
+          <input id="new-deck-desc" type="text" placeholder="Vocabulário de obras, ferramentas e segurança (Safe Pass)" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('modal-new-deck')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">Criar Tema</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: IMPORTAR & EXPORTAR (JSON / CSV EM LOTE)                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-import-export" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Importar & Exportar Baralhos</h3>
+        <button onclick="closeModal('modal-import-export')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Exportação -->
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+        <h4 class="text-sm font-bold text-slate-800 dark:text-white">Exportar Baralho Atual</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Baixe o baralho selecionado para fazer backup ou compartilhar com outros estudantes.</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportCurrentDeckJSON()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Baixar JSON Completo
+          </button>
+          <button onclick="exportCurrentDeckCSV()" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-file-csv"></i> Baixar Planilha CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Importação em Lote -->
+      <div class="space-y-3">
+        <h4 class="text-sm font-bold text-slate-800 dark:text-white">Importar Cards no Tema Atual</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Cole um JSON exportado ou linhas separadas por ponto e vírgula no formato:<br/>
+          <code class="text-emerald-600 dark:text-emerald-400">Termo em Inglês ; Tradução ; Exemplo em Inglês ; Tradução Exemplo ; Nível ; Categoria ; Nota</code>
+        </p>
+        <textarea id="import-textarea" rows="5" placeholder="Weanling ; Bezerro desmamado ; We sold twenty weanlings at the mart today. ; Vendemos vinte bezerros desmamados no leilão hoje. ; Avançado ; Livestock ; Termo muito comum nos leilões (marts) irlandeses." class="w-full p-3 text-xs font-mono rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="importCardsFromText()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+            <i class="fa-solid fa-file-import mr-1"></i> Importar Cards
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: BANCO DE DADOS IRISH AG + MOTOR SRS + ÁUDIO + UI          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. BANCO DE DADOS INICIAL (42 CARDS AUTÊNTICOS DE AGRICULTURA IRLANDESA)
+    // =========================================================================
+    const INITIAL_DECKS = [
+      {
+        id: 'irish-agriculture',
+        name: '🇮🇪 Agricultura Irlandesa (Intermediário & Avançado)',
+        description: 'Vocabulário real de fazendas leiteiras, ovinocultura, lavoura, clima e regulações (Teagasc/DAFM) na Irlanda.',
+        isBuiltIn: true,
+        cards: [
+          // --- DAIRY FARMING (GADO LEITEIRO) ---
+          {
+            id: 'ag-1',
+            term: 'Milking parlour',
+            ipa: '/ˈmɪlkɪŋ ˈpɑːrlər/',
+            translation: 'Sala de ordenha',
+            level: 'Intermediário',
+            category: 'Dairy Farming',
+            exampleEn: 'We have to wash down the herringbone milking parlour right after the morning milking.',
+            examplePt: 'Temos que lavar a sala de ordenha espinha-de-peixe logo após a ordenha da manhã.',
+            note: 'Na Irlanda, a grafia britânica/irlandesa "parlour" (com "u") é o padrão. Os modelos mais comuns são herringbone e rotary.'
+          },
+          {
+            id: 'ag-2',
+            term: 'Bulk tank',
+            ipa: '/bʌlk tæŋk/',
+            translation: 'Tanque resfriador de leite a granel',
+            level: 'Intermediário',
+            category: 'Dairy Farming',
+            exampleEn: 'The co-op lorry collects the milk from the bulk tank every second day.',
+            examplePt: 'O caminhão da cooperativa coleta o leite do tanque resfriador a cada dois dias.',
+            note: 'Cooperativas irlandesas como Glanbia (Tirlán), Dairygold e Kerry Co-op recolhem o leite diretamente do bulk tank.'
+          },
+          {
+            id: 'ag-3',
+            term: 'Somatic cell count (SCC)',
+            ipa: '/səˈmætɪk sɛl kaʊnt/',
+            translation: 'Contagem de células somáticas (CCS)',
+            level: 'Avançado',
+            category: 'Dairy Farming',
+            exampleEn: 'A sudden spike in somatic cell count usually indicates subclinical mastitis in the herd.',
+            examplePt: 'Um pico repentino na contagem de células somáticas geralmente indica mastite subclínica no rebanho.',
+            note: 'Indicador crítico na Irlanda: acima de 200.000 células/ml já gera alerta de qualidade e possíveis descontos no preço do litro.'
+          },
+          {
+            id: 'ag-4',
+            term: 'Spring-calving herd',
+            ipa: '/sprɪŋ ˈkɑːvɪŋ hɜːrd/',
+            translation: 'Rebanho com parição concentrada na primavera',
+            level: 'Avançado',
+            category: 'Dairy Farming',
+            exampleEn: 'Most Irish dairy farms operate a compact spring-calving system to match peak grass growth.',
+            examplePt: 'A maioria das fazendas leiteiras irlandesas opera um sistema compacto de parição na primavera para coincidir com o pico de crescimento do pasto.',
+            note: 'Diferente de outros países, a pecuária leiteira na Irlanda é sazonal e baseada em pastagem (grass-based).'
+          },
+          {
+            id: 'ag-5',
+            term: 'Drying off',
+            ipa: '/ˈdraɪɪŋ ɒf/',
+            translation: 'Secagem das vacas (interrupção da lactação pré-parto)',
+            level: 'Intermediário',
+            category: 'Dairy Farming',
+            exampleEn: 'We are drying off the late-calving cows next week using selective dry cow therapy.',
+            examplePt: 'Vamos secar as vacas de parição tardia na próxima semana usando terapia seletiva de vaca seca.',
+            note: 'Ocorre geralmente entre novembro e dezembro na Irlanda antes do período de parição de primavera.'
+          },
+          {
+            id: 'ag-6',
+            term: 'Colostrum / Beestings',
+            ipa: '/kəˈlɒstrəm/ • /ˈbiːstɪŋz/',
+            translation: 'Colostro (primeiro leite pós-parto)',
+            level: 'Avançado',
+            category: 'Dairy Farming',
+            exampleEn: 'Make sure the newborn calf gets at least three litres of colostrum within two hours of birth.',
+            examplePt: 'Garanta que o bezerro recém-nascido receba pelo menos três litros de colostro dentro de duas horas após o nascimento.',
+            note: 'Em zonas rurais da Irlanda, agricultores mais antigos ainda chamam o colostro de "beestings". Regra 1-2-3 do Teagasc.'
+          },
+          {
+            id: 'ag-7',
+            term: 'Cluster / Teat cups',
+            ipa: '/ˈklʌstər/ • /tiːt kʌps/',
+            translation: 'Conjunto de teteiras (unidade de ordenha)',
+            level: 'Intermediário',
+            category: 'Dairy Farming',
+            exampleEn: 'Dip the cluster in peracetic acid if you suspect a cow has mastitis.',
+            examplePt: 'Mergulhe o conjunto de teteiras em ácido peracético se suspeitar que uma vaca está com mastite.',
+            note: 'A rotina de "cluster dipping" é essencial para evitar contágio entre vacas durante a ordenha.'
+          },
+          {
+            id: 'ag-8',
+            term: 'Milk solids (Butterfat & Protein)',
+            ipa: '/mɪlk ˈsɒlɪdz/',
+            translation: 'Sólidos do leite (gordura e proteína)',
+            level: 'Avançado',
+            category: 'Dairy Farming',
+            exampleEn: 'Irish co-ops pay farmers based on kilograms of milk solids rather than sheer volume.',
+            examplePt: 'As cooperativas irlandesas pagam os produtores com base em quilos de sólidos do leite, e não apenas pelo volume bruto.',
+            note: 'O sistema de pagamento A+B-C na Irlanda valoriza muito o teor de gordura e proteína.'
+          },
+          {
+            id: 'ag-9',
+            term: 'Heifer',
+            ipa: '/ˈhɛfər/',
+            translation: 'Novilha (fêmea bovina que ainda não pariu)',
+            level: 'Intermediário',
+            category: 'Dairy Farming',
+            exampleEn: 'These replacement heifers are due to calve down at twenty-four months of age.',
+            examplePt: 'Essas novilhas de reposição estão previstas para parir aos vinte e quatro meses de idade.',
+            note: 'Pronuncia-se "hé-fer" (o "i" é mudo).'
+          },
+          {
+            id: 'ag-10',
+            term: 'Cubicle shed',
+            ipa: '/ˈkjuːbɪkəl ʃɛd/',
+            translation: 'Galpão de baias individuais (Free-stall)',
+            level: 'Intermediário',
+            category: 'Dairy Farming',
+            exampleEn: 'We scrape the passages in the cubicle shed twice a day and spread lime on the mats.',
+            examplePt: 'Raspamos os corredores do galpão de baias duas vezes ao dia e espalhamos cal nos colchões.',
+            note: 'Durante o inverno úmido irlandês, o gado fica abrigado nos "cubicle sheds" ou "slatted sheds".'
+          },
+
+          // --- GRASSLAND, SILAGE & SLURRY (PASTAGEM, SILAGEM E DEJETOS) ---
+          {
+            id: 'ag-11',
+            term: 'Silage pit / Clamp',
+            ipa: '/ˈsaɪlɪdʒ pɪt/',
+            translation: 'Silo trincheira / Pilha de silagem',
+            level: 'Intermediário',
+            category: 'Grassland & Silage',
+            exampleEn: 'We need extra hands to pull the black polythene cover and stack tyres on the silage pit.',
+            examplePt: 'Precisamos de ajuda extra para puxar a lona preta de polietileno e empilhar pneus sobre o silo.',
+            note: 'Fazer silagem ("making silage") no verão é um dos eventos mais intensos do calendário rural irlandês.'
+          },
+          {
+            id: 'ag-12',
+            term: 'Slurry spreading',
+            ipa: '/ˈslʌri ˈsprɛdɪŋ/',
+            translation: 'Espalhamento de chorume / dejetos líquidos',
+            level: 'Intermediário',
+            category: 'Grassland & Silage',
+            exampleEn: 'Slurry spreading is strictly prohibited during the closed winter period under the Nitrates Directive.',
+            examplePt: 'O espalhamento de chorume é estritamente proibido durante o período fechado de inverno sob a Diretiva de Nitratos.',
+            note: 'Dejetos armazenados nos tanques sob o piso ripado (slatted tanks) são usados como fertilizante orgânico rico em nitrogênio.'
+          },
+          {
+            id: 'ag-13',
+            term: 'LESS (Low Emission Slurry Spreading)',
+            ipa: '/lɛs/',
+            translation: 'Espalhamento de dejetos de baixa emissão (barra de mangueiras / sapata)',
+            level: 'Avançado',
+            category: 'Grassland & Silage',
+            exampleEn: 'Using a trailing shoe or dribble bar for LESS reduces ammonia volatilisation and grass contamination.',
+            examplePt: 'Usar sapata rasteira ou barra de mangueiras para LESS reduz a volatilização de amônia e a contaminação do pasto.',
+            note: 'Obrigatório para fazendas intensivas na Irlanda em substituição ao antigo "splash plate" (leque).'
+          },
+          {
+            id: 'ag-14',
+            term: 'Paddock grazing / Rotational grazing',
+            ipa: '/ˈpædək ˈɡreɪzɪŋ/',
+            translation: 'Pastejo rotacionado em piquetes',
+            level: 'Intermediário',
+            category: 'Grassland & Silage',
+            exampleEn: 'Move the strip wire forward so the cows get a fresh break of grass after evening milking.',
+            examplePt: 'Mova a cerca elétrica móvel para frente para que as vacas tenham uma faixa nova de pasto após a ordenha da tarde.',
+            note: '"Strip wire" ou "pigtail posts" são usados diariamente para racionar o pasto (perennial ryegrass).'
+          },
+          {
+            id: 'ag-15',
+            term: 'Grass wedge',
+            ipa: '/ɡrɑːs wɛdʒ/',
+            translation: 'Cunha de pasto (gráfico de disponibilidade de forragem)',
+            level: 'Avançado',
+            category: 'Grassland & Silage',
+            exampleEn: 'According to PastureBase, our grass wedge shows a surplus in paddocks four and seven.',
+            examplePt: 'De acordo com o PastureBase, nossa cunha de pasto mostra um excedente nos piquetes quatro e sete.',
+            note: 'PastureBase Ireland é a ferramenta oficial do Teagasc para medir kg DM/ha (matéria seca por hectare).'
+          },
+          {
+            id: 'ag-16',
+            term: 'Poaching (Soil poaching)',
+            ipa: '/ˈpəʊtʃɪŋ/',
+            translation: 'Pisoteio excessivo / degradação do solo encharcado pelo gado',
+            level: 'Avançado',
+            category: 'Grassland & Silage',
+            exampleEn: 'After three days of heavy rain, we had to house the cattle to prevent poaching the heavy clay paddocks.',
+            examplePt: 'Após três dias de chuva forte, tivemos que recolher o gado para evitar o pisoteio excessivo dos piquetes de argila pesada.',
+            note: 'Em solos úmidos irlandeses, "poaching" destrói a estrutura da raiz do azevém (ryegrass).'
+          },
+          {
+            id: 'ag-17',
+            term: 'Zero-grazing',
+            ipa: '/ˈzɪərəʊ ˈɡreɪzɪŋ/',
+            translation: 'Corte e fornecimento de pasto fresco no cocho',
+            level: 'Avançado',
+            category: 'Grassland & Silage',
+            exampleEn: 'Farmers with fragmented land often use a zero-grazer wagon to bring grass from out-farms to the main yard.',
+            examplePt: 'Fazendeiros com terras fragmentadas costumam usar uma colhedora zero-grazer para trazer pasto de áreas distantes até o pátio principal.',
+            note: 'Muito usado quando parcelas de terra ficam do outro lado de estradas movimentadas.'
+          },
+          {
+            id: 'ag-18',
+            term: 'Baleage / Wrapped silage bales',
+            ipa: '/ˈbeɪlɪdʒ/',
+            translation: 'Fardos de silagem plastificados (pré-secado)',
+            level: 'Intermediário',
+            category: 'Grassland & Silage',
+            exampleEn: 'We took surplus grass out as round bales and wrapped them with six layers of stretch film.',
+            examplePt: 'Retiramos o excedente de pasto em fardos redondos e os envolvemos com seis camadas de filme plástico.',
+            note: 'Os famosos fardos pretos ou verdes espalhados pelos campos da Irlanda.'
+          },
+
+          // --- LIVESTOCK, SHEEP & MART (PECUÁRIA, OVINOS E LEILÕES) ---
+          {
+            id: 'ag-19',
+            term: 'Lambing season',
+            ipa: '/ˈlæmɪŋ ˈsiːzən/',
+            translation: 'Época de parição das ovelhas',
+            level: 'Intermediário',
+            category: 'Livestock & Sheep',
+            exampleEn: 'During peak lambing season in March, we check the lambing pens every two hours through the night.',
+            examplePt: 'Durante o pico da época de parição em março, verificamos as baias de parição a cada duas horas durante a noite.',
+            note: 'O "b" em "lambing" é completamente mudo (/ˈlæmɪŋ/).'
+          },
+          {
+            id: 'ag-20',
+            term: 'Livestock mart',
+            ipa: '/ˈlaɪvstɒk mɑːrt/',
+            translation: 'Leilão / feira de comercialização de gado',
+            level: 'Intermediário',
+            category: 'Livestock & Sheep',
+            exampleEn: 'We brought twelve bullocks to the local livestock mart and got a strong price per kilo.',
+            examplePt: 'Levamos doze novilhos castrados ao leilão local de gado e conseguimos um ótimo preço por quilo.',
+            note: 'O "Mart" é o ponto de encontro social e comercial central de toda cidade rural irlandesa.'
+          },
+          {
+            id: 'ag-21',
+            term: 'Herd number',
+            ipa: '/hɜːrd ˈnʌmbər/',
+            translation: 'Registro oficial do rebanho junto ao Ministério da Agricultura',
+            level: 'Intermediário',
+            category: 'Livestock & Sheep',
+            exampleEn: 'You cannot legally buy, sell, or move cattle in Ireland without an active DAFM herd number.',
+            examplePt: 'Você não pode comprar, vender ou movimentar gado legalmente na Irlanda sem um número de rebanho ativo do DAFM.',
+            note: 'Equivalente ao cadastro estadual sanitário de propriedade rural; rastreabilidade total na União Europeia.'
+          },
+          {
+            id: 'ag-22',
+            term: 'Suckler cow',
+            ipa: '/ˈsʌklər kaʊ/',
+            translation: 'Vaca de cria (gado de corte que amamenta o próprio bezerro)',
+            level: 'Avançado',
+            category: 'Livestock & Sheep',
+            exampleEn: 'Irish suckler farms typically cross continental breeds like Charolais or Limousin for superior beef conformation.',
+            examplePt: 'Fazendas irlandesas de gado de cria normalmente cruzam raças continentais como Charolês ou Limousin para conformação superior de carne.',
+            note: 'Distinção crucial: "Dairy cow" (vaca leiteira) vs. "Suckler cow" (vaca de corte de cria).'
+          },
+          {
+            id: 'ag-23',
+            term: 'Ewe & Ram (or Tup)',
+            ipa: '/juː/ • /ræm/',
+            translation: 'Ovelha fêmea adulta e Carneiro reprodutor',
+            level: 'Intermediário',
+            category: 'Livestock & Sheep',
+            exampleEn: 'We put a raddle harness on the ram so we can track which ewes have been tupped.',
+            examplePt: 'Colocamos um arreio marcador no carneiro para rastrear quais ovelhas foram cobertas.',
+            note: 'Atenção à pronúncia: "Ewe" pronuncia-se exatamente igual a "You" (/juː/).'
+          },
+          {
+            id: 'ag-24',
+            term: 'Footrot & Footbath',
+            ipa: '/ˈfʊtrɒt/ • /ˈfʊtbɑːθ/',
+            translation: 'Podridão dos cascos e Pedilúvio',
+            level: 'Intermediário',
+            category: 'Livestock & Sheep',
+            exampleEn: 'Running the flock through a zinc sulphate footbath regularly prevents lameness and footrot.',
+            examplePt: 'Passar o rebanho regularmente por um pedilúvio de sulfato de zinco previne manqueira e podridão dos cascos.',
+            note: 'Devido ao clima constantemente úmido da Irlanda, problemas de casco em ovelhas e vacas exigem manejo rigoroso.'
+          },
+          {
+            id: 'ag-25',
+            term: 'Dosing / Drenching',
+            ipa: '/ˈdəʊsɪŋ/ • /ˈdrɛntʃɪŋ/',
+            translation: 'Vermifugação oral do rebanho',
+            level: 'Avançado',
+            category: 'Livestock & Sheep',
+            exampleEn: 'We are dosing the weaned lambs against stomach worms and liver fluke this afternoon.',
+            examplePt: 'Vamos vermifugar os cordeiros desmamados contra vermes estomacais e fascíola hepática hoje à tarde.',
+            note: '"Liver fluke" (fascíola hepática) é um parasita muito comum em pastagens encharcadas na Irlanda.'
+          },
+          {
+            id: 'ag-26',
+            term: 'TB test (Bovine Tuberculosis)',
+            ipa: '/ˌtiː ˈbiː tɛst/',
+            translation: 'Exame anual obrigatório de tuberculose bovina',
+            level: 'Intermediário',
+            category: 'Livestock & Sheep',
+            exampleEn: 'The vet is coming on Monday to read the TB test; if we get a reactor, the herd will be locked up.',
+            examplePt: 'O veterinário vem na segunda-feira ler o teste de tuberculose; se der algum animal reagente, o rebanho ficará interditado.',
+            note: '"Locked up" significa restrição sanitária de movimentação de animais até novos testes negativos.'
+          },
+
+          // --- TILLAGE & CROPS (LAVOURA E COLHEITA) ---
+          {
+            id: 'ag-27',
+            term: 'Tillage farming',
+            ipa: '/ˈtɪlɪdʒ ˈfɑːrmɪŋ/',
+            translation: 'Agricultura de grãos / lavoura arável',
+            level: 'Intermediário',
+            category: 'Tillage & Crops',
+            exampleEn: 'Tillage farming is concentrated mainly in the drier eastern and southern counties like Wexford and Carlow.',
+            examplePt: 'A agricultura de grãos concentra-se principalmente nos condados mais secos do leste e do sul, como Wexford e Carlow.',
+            note: 'Na Irlanda, divide-se os agricultores em "livestock/dairy farmers" e "tillage farmers" (cultivo de cevada, trigo, aveia e beterraba).'
+          },
+          {
+            id: 'ag-28',
+            term: 'Malting barley',
+            ipa: '/ˈmɔːltɪŋ ˈbɑːrli/',
+            translation: 'Cevada cervejeira (para malteação)',
+            level: 'Avançado',
+            category: 'Tillage & Crops',
+            exampleEn: 'To qualify for the malting barley premium, the grain must have low protein content and high germination.',
+            examplePt: 'Para se qualificar ao prêmio da cevada cervejeira, o grão deve ter baixo teor de proteína e alta germinação.',
+            note: 'Grande parte da "malting barley" irlandesa abastece a Guinness (Diageo) e destilarias de whiskey.'
+          },
+          {
+            id: 'ag-29',
+            term: 'Combine harvester',
+            ipa: '/ˈkɒmbaɪn ˈhɑːrvɪstər/',
+            translation: 'Colheitadeira combinada',
+            level: 'Intermediário',
+            category: 'Tillage & Crops',
+            exampleEn: 'Contractors worked until midnight with the combine harvester before the Atlantic rain front arrived.',
+            examplePt: 'Os prestadores de serviço trabalharam até a meia-noite com a colheitadeira antes que a frente de chuva do Atlântico chegasse.',
+            note: 'Em inglês irlandês/britânico, chama-se simplesmente "the combine".'
+          },
+          {
+            id: 'ag-30',
+            term: 'Ploughing & Harrowing',
+            ipa: '/ˈplaʊɪŋ/ • /ˈhærəʊɪŋ/',
+            translation: 'Aração e Gradagem do solo',
+            level: 'Intermediário',
+            category: 'Tillage & Crops',
+            exampleEn: 'After ploughing the stubble field, we will go over it with a power harrow to prepare a fine seedbed.',
+            examplePt: 'Após arar o campo de restolho, passaremos uma grade rotativa para preparar uma cama de semeadura fina.',
+            note: 'O "National Ploughing Championships" é o maior evento agrícola ao ar livre da Europa, realizado anualmente na Irlanda.'
+          },
+          {
+            id: 'ag-31',
+            term: 'Agricultural contractor',
+            ipa: '/ˌæɡrɪˈkʌltʃərəl ˈkɒntræktər/',
+            translation: 'Prestador de serviços agrícolas terceirizados',
+            level: 'Intermediário',
+            category: 'Tillage & Crops',
+            exampleEn: 'Most Irish farmers hire an agricultural contractor for heavy machinery work like silage harvesting and hedge cutting.',
+            examplePt: 'A maioria dos fazendeiros irlandeses contrata um terceirizado para trabalhos com máquinas pesadas, como colheita de silagem e poda de cercas vivas.',
+            note: 'Como as propriedades na Irlanda têm tamanho médio (30–50 ha), terceirizar maquinário pesado é economicamente mais viável.'
+          },
+          {
+            id: 'ag-32',
+            term: 'Lodged crop',
+            ipa: '/lɒdʒd krɒp/',
+            translation: 'Lavoura acamada (derrubada pelo vento/chuva)',
+            level: 'Avançado',
+            category: 'Tillage & Crops',
+            exampleEn: 'Gale-force winds flattened half the winter wheat, leaving a badly lodged crop that is slow to combine.',
+            examplePt: 'Ventos com força de vendaval derrubaram metade do trigo de inverno, deixando uma lavoura acamada difícil de colher.',
+            note: 'Termo técnico essencial na safra irlandesa quando tempestades de verão atingem cereais altos.'
+          },
+
+          // --- LAND, ENVIRONMENT, POLICY & CULTURE (TERRA, CLIMA, POLÍTICAS E CULTURA) ---
+          {
+            id: 'ag-33',
+            term: 'Teagasc',
+            ipa: '/ˈtʃæɡəsk/',
+            translation: 'Autoridade Irlandesa de Desenvolvimento Agrícola e Alimentar',
+            level: 'Intermediário',
+            category: 'Policy & Institutions',
+            exampleEn: 'Our Teagasc advisor helped us draft a nutrient management plan to improve soil pH.',
+            examplePt: 'Nosso consultor do Teagasc nos ajudou a elaborar um plano de manejo de nutrientes para melhorar o pH do solo.',
+            note: 'Palavra em gaélico irlandês que significa "Instrução". Pronuncia-se "TCHÁ-gask". É equivalente à Embrapa + Emater na Irlanda.'
+          },
+          {
+            id: 'ag-34',
+            term: 'Conacre',
+            ipa: '/ˈkɒneɪkər/',
+            translation: 'Arrendamento sazonal de terras (geralmente por 11 meses)',
+            level: 'Avançado',
+            category: 'Policy & Institutions',
+            exampleEn: 'Land prices are steep, so many young farmers rely on short-term conacre agreements to expand.',
+            examplePt: 'Os preços das terras são altos, então muitos jovens agricultores dependem de contratos de arrendamento curto (conacre) para expandir.',
+            note: 'Sistema histórico único da Irlanda e Irlanda do Norte para aluguel de terras sem gerar direitos de posse permanente.'
+          },
+          {
+            id: 'ag-35',
+            term: 'Bogland & Peat',
+            ipa: '/ˈbɒɡlænd/ • /piːt/',
+            translation: 'Turfeira / Pântano ácido e Turfa',
+            level: 'Intermediário',
+            category: 'Land & Environment',
+            exampleEn: 'Rewetting drained bogland is a major part of Ireland’s carbon sequestration strategy.',
+            examplePt: 'A reidratação de turfeiras drenadas é uma parte importante da estratégia de sequestro de carbono da Irlanda.',
+            note: 'As turfeiras cobrem cerca de 20% da Irlanda e são ecossistemas protegidos hoje.'
+          },
+          {
+            id: 'ag-36',
+            term: 'Hedgerows',
+            ipa: '/ˈhɛdʒrəʊz/',
+            translation: 'Cercas vivas naturais entre piquetes',
+            level: 'Intermediário',
+            category: 'Land & Environment',
+            exampleEn: 'Under Irish wildlife law, cutting hedgerows is banned from March 1st to August 31st to protect nesting birds.',
+            examplePt: 'Sob a lei irlandesa de vida selvagem, podar cercas vivas é proibido de 1º de março a 31 de agosto para proteger pássaros em nidificação.',
+            note: 'As cercas vivas de espinheiro-branco (hawthorn) dividem os pequenos campos verdes da paisagem irlandesa.'
+          },
+          {
+            id: 'ag-37',
+            term: 'Nitrates Derogation',
+            ipa: '/ˈnaɪtreɪts ˌdɛrəˈɡeɪʃən/',
+            translation: 'Derrogação de Nitratos (limite de carga orgânica por hectare)',
+            level: 'Avançado',
+            category: 'Policy & Institutions',
+            exampleEn: 'Tighter limits on the Nitrates Derogation mean dairy farmers may need to lease more land or reduce stocking rates.',
+            examplePt: 'Limites mais rígidos na Derrogação de Nitratos significam que produtores de leite podem precisar arrendar mais terra ou reduzir a taxa de lotação.',
+            note: 'Um dos temas políticos e ambientais mais debatidos na agricultura irlandesa atual.'
+          },
+          {
+            id: 'ag-38',
+            term: 'CAP & ACRES Scheme',
+            ipa: '/kæp/ • /ˈeɪkərz skiːm/',
+            translation: 'Política Agrícola Comum (UE) e Programa Agroambiental ACRES',
+            level: 'Avançado',
+            category: 'Policy & Institutions',
+            exampleEn: 'Farmers enrolled in the ACRES scheme receive payments for planting riparian buffer strips along watercourses.',
+            examplePt: 'Agricultores inscritos no programa ACRES recebem pagamentos pelo plantio de faixas ciliares ao longo de cursos d’água.',
+            note: 'Subsídios europeus e nacionais representam uma parcela vital da renda rural irlandesa.'
+          },
+          {
+            id: 'ag-39',
+            term: 'Wellies (Wellington boots)',
+            ipa: '/ˈwɛliz/',
+            translation: 'Botas de borracha de cano alto (galochas)',
+            level: 'Intermediário',
+            category: 'Culture & Daily Life',
+            exampleEn: 'Leave your muddy wellies in the boot room before coming into the kitchen for tea.',
+            examplePt: 'Deixe suas botas de borracha enlameadas na antessala antes de entrar na cozinha para o chá.',
+            note: 'Item indispensável 365 dias por ano em qualquer fazenda irlandesa.'
+          },
+          {
+            id: 'ag-40',
+            term: 'PTO shaft (Power Take-Off)',
+            ipa: '/ˌpiː tiː ˈəʊ ʃɑːft/',
+            translation: 'Eixo cardã (tomada de força do trator)',
+            level: 'Avançado',
+            category: 'Safety & Machinery',
+            exampleEn: 'Never step over a spinning PTO shaft, and always ensure the yellow safety guard is intact.',
+            examplePt: 'Nunca passe por cima de um eixo cardã girando e sempre garanta que a capa amarela de proteção esteja intacta.',
+            note: 'A segurança agrícola (Farm Safety - HSA) é levada muito a sério na Irlanda; o PTO é uma das maiores causas de acidentes.'
+          },
+          {
+            id: 'ag-41',
+            term: 'Soft day',
+            ipa: '/sɒft deɪ/',
+            translation: 'Dia de garoa fina e úmida (expressão idiomática irlandesa)',
+            level: 'Intermediário',
+            category: 'Culture & Daily Life',
+            exampleEn: 'It’s a soft day today—grand weather for spreading fertiliser so it washes straight into the soil.',
+            examplePt: 'Está um dia de garoa fina hoje — ótimo clima para espalhar fertilizante para que ele penetre direto no solo.',
+            note: 'Gíria clássica irlandesa ("A soft day, thank God"): refere-se àquela chuva fina que molha sem parecer tempestade.'
+          },
+          {
+            id: 'ag-42',
+            term: 'Out-farm',
+            ipa: '/ˈaʊt fɑːrm/',
+            translation: 'Parcela de terra separada da sede principal da fazenda',
+            level: 'Avançado',
+            category: 'Culture & Daily Life',
+            exampleEn: 'We keep the young stock and cut our second-cut silage on the out-farm three miles down the road.',
+            examplePt: 'Mantemos o gado jovem e cortamos nosso segundo corte de silagem na área separada a três milhas estrada abaixo.',
+            note: 'Devido a heranças históricas, muitas fazendas irlandesas são divididas entre o "home farm" (bloco principal) e "out-farms".'
+          }
+        ]
+      },
+
+      // --- DECK EXTRA 1: TECNOLOGIA & TRABALHO REMOTO ---
+      {
+        id: 'tech-business',
+        name: '💻 Inglês para Tecnologia & Negócios (Exemplo Multi-Tema)',
+        description: 'Expressões essenciais para reuniões, entrevistas e ambientes corporativos internacionais.',
+        isBuiltIn: true,
+        cards: [
+          {
+            id: 'tb-1',
+            term: 'Bottleneck',
+            ipa: '/ˈbɒtəlnɛk/',
+            translation: 'Gargalo (ponto de estrangulamento em um processo)',
+            level: 'Intermediário',
+            category: 'Gestão & Projetos',
+            exampleEn: 'Manual code review has become the main bottleneck in our deployment pipeline.',
+            examplePt: 'A revisão manual de código tornou-se o principal gargalo no nosso fluxo de publicação.',
+            note: 'Metáfora visual do gargalo estreito de uma garrafa que limita o fluxo.'
+          },
+          {
+            id: 'tb-2',
+            term: 'Touch base',
+            ipa: '/tʌtʃ beɪs/',
+            translation: 'Fazer um contato rápido / alinhar status',
+            level: 'Intermediário',
+            category: 'Comunicação',
+            exampleEn: 'Let’s touch base on Friday morning to review the client’s feedback.',
+            examplePt: 'Vamos fazer um alinhamento rápido na sexta de manhã para revisar o feedback do cliente.',
+            note: 'Origem no beisebol; muito comum em e-mails e mensagens no Slack/Teams.'
+          },
+          {
+            id: 'tb-3',
+            term: 'Scalability',
+            ipa: '/ˌskeɪləˈbɪləti/',
+            translation: 'Escalabilidade (capacidade de crescer mantendo desempenho)',
+            level: 'Avançado',
+            category: 'Arquitetura & Negócios',
+            exampleEn: 'We migrated to a serverless architecture to ensure high scalability during traffic spikes.',
+            examplePt: 'Migramos para uma arquitetura serverless para garantir alta escalabilidade durante picos de tráfego.',
+            note: 'Palavra-chave em entrevistas técnicas e pitch de startups.'
+          }
+        ]
+      },
+
+      // --- DECK EXTRA 2: INGLÊS PARA VIAGENS & IMIGRAÇÃO ---
+      {
+        id: 'travel-ireland',
+        name: '✈️ Sobrevivência & Imigração na Irlanda (Exemplo Multi-Tema)',
+        description: 'Frases práticas para aeroporto, banco, PPS Number e dia a dia em Dublin, Cork ou Galway.',
+        isBuiltIn: true,
+        cards: [
+          {
+            id: 'tr-1',
+            term: 'Proof of address',
+            ipa: '/pruːf əv əˈdrɛs/',
+            translation: 'Comprovante de residência',
+            level: 'Intermediário',
+            category: 'Documentação',
+            exampleEn: 'You will need a utility bill or a letter from your employer as proof of address to open a bank account.',
+            examplePt: 'Você precisará de uma conta de consumo ou carta do empregador como comprovante de residência para abrir conta no banco.',
+            note: 'Na Irlanda, exige-se geralmente conta de luz/gás ou carta oficial do Revenue/empregador.'
+          },
+          {
+            id: 'tr-2',
+            term: 'What’s the craic?',
+            ipa: '/wɒts ðə kræk/',
+            translation: 'E aí, quais as novidades? / Como estão as coisas?',
+            level: 'Intermediário',
+            category: 'Gírias Irlandesas',
+            exampleEn: 'Howya lads, what’s the craic? Ready for a busy week ahead?',
+            examplePt: 'E aí pessoal, quais as novidades? Prontos para uma semana corrida pela frente?',
+            note: '"Craic" (pronuncia-se "crack") significa diversão, conversa boa ou novidades na Irlanda.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DA APLICAÇÃO & PERSISTÊNCIA (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'eireflash_app_state_v1';
+
+    let appState = {
+      decks: [],
+      activeDeckId: 'irish-agriculture',
+      progress: {}, // { [cardId]: { reps, interval, easeFactor, dueDate, lastReviewed } }
+      stats: {
+        streak: 1,
+        lastStudyDate: new Date().toISOString().split('T')[0],
+        reviewedToday: 0
+      },
+      settings: {
+        darkMode: false,
+        direction: 'EN_PT', // 'EN_PT' ou 'PT_EN'
+        accent: 'en-IE',
+        speed: 1.0
+      }
+    };
+
+    // Variáveis de controle da sessão atual
+    let currentTab = 'flashcards';
+    let studyLevelFilter = 'ALL';
+    let studyQueue = [];
+    let currentCard = null;
+    let isCardFlipped = false;
+    let freePracticeMode = false;
+
+    // Quiz state
+    let quizCurrentCard = null;
+    let quizScore = 0;
+    let quizTotal = 0;
+    let quizAnswered = false;
+
+    // =========================================================================
+    // 3. INICIALIZAÇÃO E CARREGAMENTO
+    // =========================================================================
+    function initApp() {
+      loadState();
+      applyTheme();
+      updateStreakLogic();
+      populateDeckSelector();
+      syncSettingsUI();
+      rebuildStudyQueue();
+      updateHeaderCounts();
+      setupKeyboardShortcuts();
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            stats: { ...appState.stats, ...(parsed.stats || {}) },
+            settings: { ...appState.settings, ...(parsed.settings || {}) }
+          };
+        }
+      } catch (e) {
+        console.error('Erro ao ler localStorage:', e);
+      }
+
+      // Garante que os baralhos padrão existam se o array estiver vazio
+      if (!appState.decks || appState.decks.length === 0) {
+        appState.decks = JSON.parse(JSON.stringify(INITIAL_DECKS));
+        saveState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Aviso: Não foi possível salvar no armazenamento local.', 'error');
+      }
+    }
+
+    function updateStreakLogic() {
+      const today = new Date().toISOString().split('T')[0];
+      const lastDate = appState.stats.lastStudyDate;
+
+      if (lastDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+        if (lastDate === yesterday) {
+          appState.stats.streak = (appState.stats.streak || 0) + 1;
+        } else {
+          appState.stats.streak = 1;
+        }
+        appState.stats.lastStudyDate = today;
+        appState.stats.reviewedToday = 0;
+        saveState();
+      }
+      document.getElementById('streak-count').textContent = appState.stats.streak;
+    }
+
+    function getActiveDeck() {
+      return appState.decks.find(d => d.id === appState.activeDeckId) || appState.decks[0];
+    }
+
+    // =========================================================================
+    // 4. ALGORITMO DE REPETIÇÃO ESPAÇADA (SRS - ESTILO SM-2 / ANKI)
+    // =========================================================================
+    function getCardProgress(cardId) {
+      return appState.progress[cardId] || {
+        reps: 0,
+        interval: 0, // em dias (frações para minutos/horas)
+        easeFactor: 2.5,
+        dueDate: 0 // timestamp ms (0 = novo)
+      };
+    }
+
+    /**
+     * Calcula os próximos intervalos previstos para os 4 botões
+     * rating: 1 (Errei), 2 (Difícil), 3 (Bom), 4 (Fácil)
+     */
+    function calculateNextSRS(prog, rating) {
+      let { reps, interval, easeFactor } = prog;
+
+      if (rating === 1) {
+        // Errei: reseta repetições e agenda para 1 minuto
+        reps = 0;
+        interval = 1 / 1440; // ~1 minuto em dias
+        easeFactor = Math.max(1.3, easeFactor - 0.2);
+      } else if (rating === 2) {
+        // Difícil
+        if (reps === 0) {
+          interval = 0.5; // 12 horas
+        } else {
+          interval = Math.max(0.5, interval * 1.2);
+        }
+        reps += 1;
+        easeFactor = Math.max(1.3, easeFactor - 0.15);
+      } else if (rating === 3) {
+        // Bom
+        if (reps === 0) {
+          interval = 1; // 1 dia
+        } else if (reps === 1) {
+          interval = 3; // 3 dias
+        } else {
+          interval = Math.round(interval * easeFactor);
+        }
+        reps += 1;
+      } else if (rating === 4) {
+        // Fácil
+        if (reps === 0) {
+          interval = 4; // 4 dias
+        } else if (reps === 1) {
+          interval = 6;
+        } else {
+          interval = Math.round(interval * easeFactor * 1.3);
+        }
+        reps += 1;
+        easeFactor += 0.15;
+      }
+
+      const dueDate = Date.now() + interval * 86400000;
+      return { reps, interval, easeFactor, dueDate, lastReviewed: Date.now() };
+    }
+
+    function formatIntervalLabel(days) {
+      if (days < 1 / 24) return `${Math.max(1, Math.round(days * 1440))} min`;
+      if (days < 1) return `${Math.round(days * 24)} horas`;
+      if (days === 1) return '1 dia';
+      if (days < 30) return `${Math.round(days)} dias`;
+      const months = Math.round(days / 30);
+      return months === 1 ? '1 mês' : `${months} meses`;
+    }
+
+    // =========================================================================
+    // 5. GERENCIAMENTO DA FILA DE FLASHCARDS E RENDERIZAÇÃO 3D
+    // =========================================================================
+    function rebuildStudyQueue() {
+      const deck = getActiveDeck();
+      if (!deck) return;
+
+      const now = Date.now();
+      let filtered = deck.cards;
+
+      if (studyLevelFilter !== 'ALL') {
+        filtered = filtered.filter(c => c.level === studyLevelFilter);
+      }
+
+      if (freePracticeMode) {
+        studyQueue = [...filtered].sort(() => Math.random() - 0.5);
+      } else {
+        // Prioriza cards vencidos (dueDate <= now) e novos (dueDate === 0)
+        const dueCards = filtered.filter(c => {
+          const p = getCardProgress(c.id);
+          return p.dueDate === 0 || p.dueDate <= now;
+        });
+
+        // Ordena: primeiro os vencidos em revisão, depois os novos
+        studyQueue = dueCards.sort((a, b) => {
+          const pa = getCardProgress(a.id);
+          const pb = getCardProgress(b.id);
+          if (pa.dueDate === 0 && pb.dueDate !== 0) return 1;
+          if (pa.dueDate !== 0 && pb.dueDate === 0) return -1;
+          return pa.dueDate - pb.dueDate;
+        });
+      }
+
+      updateHeaderCounts();
+      loadNextCard();
+    }
+
+    function updateHeaderCounts() {
+      const deck = getActiveDeck();
+      if (!deck) return;
+
+      const now = Date.now();
+      let cards = deck.cards;
+      if (studyLevelFilter !== 'ALL') {
+        cards = cards.filter(c => c.level === studyLevelFilter);
+      }
+
+      let newCount = 0;
+      let dueCount = 0;
+      let masteredCount = 0;
+
+      cards.forEach(c => {
+        const p = getCardProgress(c.id);
+        if (p.dueDate === 0) newCount++;
+        else if (p.dueDate <= now) dueCount++;
+        if (p.reps >= 2 && p.interval >= 3) masteredCount++;
+      });
+
+      document.getElementById('queue-new').textContent = newCount;
+      document.getElementById('queue-due').textContent = dueCount;
+      document.getElementById('queue-mastered').textContent = masteredCount;
+    }
+
+    function loadNextCard() {
+      isCardFlipped = false;
+      const cardInner = document.getElementById('card-inner');
+      cardInner.classList.remove('rotate-y-180');
+
+      document.getElementById('flip-cta-bar').classList.remove('hidden');
+      document.getElementById('rating-buttons-bar').classList.add('hidden');
+
+      if (studyQueue.length === 0) {
+        document.getElementById('card-wrapper').classList.add('hidden');
+        document.getElementById('srs-controls').classList.add('hidden');
+        document.getElementById('empty-queue-state').classList.remove('hidden');
+        currentCard = null;
+        return;
+      }
+
+      document.getElementById('card-wrapper').classList.remove('hidden');
+      document.getElementById('srs-controls').classList.remove('hidden');
+      document.getElementById('empty-queue-state').classList.add('hidden');
+
+      currentCard = studyQueue[0];
+      renderCardContent(currentCard);
+
+      // Reinicia animação suave de entrada
+      const wrapper = document.getElementById('card-wrapper');
+      wrapper.classList.remove('animate-card-in');
+      void wrapper.offsetWidth; // trigger reflow
+      wrapper.classList.add('animate-card-in');
+    }
+
+    function renderCardContent(card) {
+      const isEnToPt = appState.settings.direction === 'EN_PT';
+      const prog = getCardProgress(card.id);
+
+      // Badges
+      const levelBadge = document.getElementById('front-level-badge');
+      levelBadge.textContent = card.level;
+      if (card.level === 'Avançado') {
+        levelBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300';
+      } else {
+        levelBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300';
+      }
+
+      document.getElementById('front-category-badge').textContent = card.category;
+
+      // Frente do card
+      if (isEnToPt) {
+        document.getElementById('front-prompt-hint').textContent = 'Inglês → Traduza e contextualize';
+        document.getElementById('front-main-text').textContent = card.term;
+        document.getElementById('front-ipa').textContent = card.ipa || '';
+        document.getElementById('front-ipa').classList.remove('hidden');
+      } else {
+        document.getElementById('front-prompt-hint').textContent = 'Português → Como se diz em Inglês?';
+        document.getElementById('front-main-text').textContent = card.translation;
+        document.getElementById('front-ipa').classList.add('hidden');
+      }
+
+      // Verso do card
+      document.getElementById('back-term').textContent = card.term;
+      document.getElementById('back-ipa').textContent = card.ipa || '';
+      document.getElementById('back-translation').textContent = card.translation;
+      document.getElementById('back-example-en').textContent = `"${card.exampleEn}"`;
+      document.getElementById('back-example-pt').textContent = card.examplePt ? `"${card.examplePt}"` : '';
+
+      const noteBox = document.getElementById('back-note-box');
+      if (card.note && card.note.trim() !== '') {
+        noteBox.classList.remove('hidden');
+        document.getElementById('back-note').textContent = card.note;
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      // Info de SRS e previsão dos botões
+      document.getElementById('back-srs-info').textContent =
+        prog.reps === 0
+          ? 'Status: Novo card'
+          : `Repetições: ${prog.reps} • Intervalo: ${formatIntervalLabel(prog.interval)}`;
+
+      [1, 2, 3, 4].forEach(rating => {
+        const next = calculateNextSRS(prog, rating);
+        document.getElementById(`interval-${rating}`).textContent = formatIntervalLabel(next.interval);
+      });
+    }
+
+    function flipCard() {
+      if (!currentCard) return;
+      isCardFlipped = !isCardFlipped;
+      const cardInner = document.getElementById('card-inner');
+
+      if (isCardFlipped) {
+        cardInner.classList.add('rotate-y-180');
+        document.getElementById('flip-cta-bar').classList.add('hidden');
+        document.getElementById('rating-buttons-bar').classList.remove('hidden');
+      } else {
+        cardInner.classList.remove('rotate-y-180');
+        document.getElementById('flip-cta-bar').classList.remove('hidden');
+        document.getElementById('rating-buttons-bar').classList.add('hidden');
+      }
+    }
+
+    function rateCard(rating) {
+      if (!currentCard) return;
+
+      const prevProg = getCardProgress(currentCard.id);
+      const updatedProg = calculateNextSRS(prevProg, rating);
+      appState.progress[currentCard.id] = updatedProg;
+
+      appState.stats.reviewedToday = (appState.stats.reviewedToday || 0) + 1;
+      saveState();
+
+      // Remove o card atual da frente da fila
+      const reviewedCard = studyQueue.shift();
+
+      // Se o usuário clicou em "Errei" (1), recoloca o card no final da fila atual para revisar de novo
+      if (rating === 1) {
+        studyQueue.push(reviewedCard);
+      }
+
+      updateHeaderCounts();
+      loadNextCard();
+    }
+
+    function practiceAllCards() {
+      freePracticeMode = true;
+      rebuildStudyQueue();
+      showToast('Modo de prática livre ativado! Todos os cards embaralhados.', 'info');
+    }
+
+    function setStudyLevelFilter(level) {
+      studyLevelFilter = level;
+      freePracticeMode = false;
+
+      document.querySelectorAll('.level-filter-btn').forEach(btn => {
+        if (btn.dataset.level === level) {
+          btn.className = 'level-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white transition';
+        } else {
+          btn.className = 'level-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition';
+        }
+      });
+
+      rebuildStudyQueue();
+    }
+
+    function toggleDirection() {
+      appState.settings.direction = appState.settings.direction === 'EN_PT' ? 'PT_EN' : 'EN_PT';
+      saveState();
+      syncSettingsUI();
+      if (currentCard) renderCardContent(currentCard);
+    }
+
+    // =========================================================================
+    // 6. SÍNTESE DE VOZ (WEB SPEECH API - PRONÚNCIA IRLANDESA / UK / US)
+    // =========================================================================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Seu navegador não suporta leitura de áudio.', 'error');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const desiredLang = appState.settings.accent || 'en-IE';
+      utterance.lang = desiredLang;
+      utterance.rate = appState.settings.speed || 1.0;
+
+      // Tenta selecionar a melhor voz correspondente disponível no sistema
+      const voices = window.speechSynthesis.getVoices();
+      const exactVoice = voices.find(v => v.lang.toLowerCase() === desiredLang.toLowerCase());
+      const fallbackEn = voices.find(v => v.lang.toLowerCase().startsWith('en-'));
+
+      if (exactVoice) utterance.voice = exactVoice;
+      else if (fallbackEn) utterance.voice = fallbackEn;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentTerm() {
+      if (currentCard) speakText(currentCard.term);
+    }
+
+    function speakCurrentExample() {
+      if (currentCard) speakText(currentCard.exampleEn);
+    }
+
+    function toggleSpeechSpeed() {
+      appState.settings.speed = appState.settings.speed === 1.0 ? 0.75 : 1.0;
+      saveState();
+      syncSettingsUI();
+      showToast(`Velocidade da voz ajustada para ${appState.settings.speed.toFixed(2)}x`, 'info');
+    }
+
+    // =========================================================================
+    // 7. MODO QUIZ RÁPIDO (MÚLTIPLA ESCOLHA)
+    // =========================================================================
+    function generateQuizQuestion() {
+      const deck = getActiveDeck();
+      if (!deck || deck.cards.length < 2) {
+        showToast('Adicione pelo menos 2 cards ao baralho para usar o Quiz.', 'error');
+        return;
+      }
+
+      quizAnswered = false;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+
+      // Escolhe card alvo aleatório
+      const target = deck.cards[Math.floor(Math.random() * deck.cards.length)];
+      quizCurrentCard = target;
+
+      document.getElementById('quiz-badge').textContent = `${target.level} • ${target.category}`;
+      document.getElementById('quiz-term').textContent = target.term;
+      document.getElementById('quiz-ipa').textContent = target.ipa || '';
+
+      // Escolhe até 3 distratores
+      const others = deck.cards.filter(c => c.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [target, ...others].sort(() => Math.random() - 0.5);
+
+      const container = document.getElementById('quiz-options');
+      container.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 bg-slate-50 dark:bg-slate-800/60 font-semibold text-sm sm:text-base transition flex items-center justify-between';
+        btn.innerHTML = `<span>${opt.translation}</span><i class="fa-regular fa-circle text-slate-400"></i>`;
+        btn.onclick = () => checkQuizAnswer(btn, opt.id === target.id, target);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(clickedBtn, isCorrect, targetCard) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      quizTotal++;
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.remove('hidden');
+
+      if (isCorrect) {
+        quizScore++;
+        clickedBtn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold text-sm sm:text-base flex items-center justify-between';
+        clickedBtn.innerHTML = `<span>${targetCard.translation}</span><i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>`;
+        feedback.className = 'p-4 rounded-2xl text-xs sm:text-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+        feedback.innerHTML = `<strong>Correto!</strong> Exemplo: <em>"${targetCard.exampleEn}"</em>`;
+      } else {
+        clickedBtn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 font-bold text-sm sm:text-base flex items-center justify-between';
+        clickedBtn.innerHTML = `<span>${clickedBtn.textContent}</span><i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>`;
+        feedback.className = 'p-4 rounded-2xl text-xs sm:text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200';
+        feedback.innerHTML = `<strong>Resposta certa:</strong> ${targetCard.translation}.<br/><em>"${targetCard.exampleEn}"</em>`;
+      }
+
+      document.getElementById('quiz-score').textContent = `${quizScore} / ${quizTotal}`;
+      speakText(targetCard.term);
+    }
+
+    function speakQuizTerm() {
+      if (quizCurrentCard) speakText(quizCurrentCard.term);
+    }
+
+    // =========================================================================
+    // 8. GLOSSÁRIO PESQUISÁVEL & CRUD DE CARDS/DECKS
+    // =========================================================================
+    function renderGlossary() {
+      const deck = getActiveDeck();
+      if (!deck) return;
+
+      // Atualiza filtro de categorias dinamicamente
+      const catSelect = document.getElementById('glossary-category-filter');
+      const currentCat = catSelect.value;
+      const categories = [...new Set(deck.cards.map(c => c.category))];
+      catSelect.innerHTML = '<option value="ALL">Todas as Categorias</option>';
+      categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        if (cat === currentCat) opt.selected = true;
+        catSelect.appendChild(opt);
+      });
+
+      // Mostra botão excluir tema se não for o principal
+      const delDeckBtn = document.getElementById('delete-deck-btn');
+      if (appState.decks.length > 1) {
+        delDeckBtn.classList.remove('hidden');
+      } else {
+        delDeckBtn.classList.add('hidden');
+      }
+
+      const query = document.getElementById('glossary-search').value.toLowerCase().trim();
+      const levelFilter = document.getElementById('glossary-level-filter').value;
+      const catFilter = catSelect.value;
+
+      const filtered = deck.cards.filter(c => {
+        const matchLevel = levelFilter === 'ALL' || c.level === levelFilter;
+        const matchCat = catFilter === 'ALL' || c.category === catFilter;
+        const matchText =
+          !query ||
+          c.term.toLowerCase().includes(query) ||
+          c.translation.toLowerCase().includes(query) ||
+          c.exampleEn.toLowerCase().includes(query) ||
+          (c.note && c.note.toLowerCase().includes(query));
+        return matchLevel && matchCat && matchText;
+      });
+
+      document.getElementById('glossary-count').textContent = filtered.length;
+      const listEl = document.getElementById('glossary-list');
+      listEl.innerHTML = '';
+
+      filtered.forEach(card => {
+        const prog = getCardProgress(card.id);
+        const isMastered = prog.reps >= 2 && prog.interval >= 3;
+
+        const el = document.createElement('div');
+        el.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3';
+        el.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold ${card.level === 'Avançado' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'}">${card.level}</span>
+                  <span class="text-xs text-slate-400 font-medium">${card.category}</span>
+                  ${isMastered ? '<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-check-double"></i> Dominado</span>' : ''}
+                </div>
+                <h4 class="text-lg font-extrabold text-slate-900 dark:text-white mt-1.5">${card.term} <span class="font-mono text-xs font-normal text-emerald-600 dark:text-emerald-400">${card.ipa || ''}</span></h4>
+                <p class="text-sm font-bold text-emerald-700 dark:text-emerald-400">${card.translation}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="speakText('${card.term.replace(/'/g, "\\'")}')" title="Ouvir pronúncia" class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 flex items-center justify-center transition">
+                  <i class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+                <button onclick="openCardModal('${card.id}')" title="Editar" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 flex items-center justify-center transition">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button onclick="deleteCard('${card.id}')" title="Excluir" class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 hover:bg-rose-100 flex items-center justify-center transition">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1">
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-medium">"${card.exampleEn}"</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 italic">${card.examplePt || ''}</p>
+              ${card.note ? `<p class="text-xs text-amber-700 dark:text-amber-300/90 bg-amber-50/70 dark:bg-amber-950/30 p-2 rounded-lg mt-2"><i class="fa-solid fa-lightbulb mr-1 text-amber-500"></i> ${card.note}</p>` : ''}
+            </div>
+          </div>
+        `;
+        listEl.appendChild(el);
+      });
+    }
+
+    function openCardModal(cardId = null) {
+      const form = document.getElementById('card-form');
+      form.reset();
+      document.getElementById('edit-card-id').value = '';
+
+      if (cardId) {
+        const deck = getActiveDeck();
+        const card = deck.cards.find(c => c.id === cardId);
+        if (card) {
+          document.getElementById('modal-card-title').textContent = 'Editar Card';
+          document.getElementById('edit-card-id').value = card.id;
+          document.getElementById('input-term').value = card.term;
+          document.getElementById('input-ipa').value = card.ipa || '';
+          document.getElementById('input-translation').value = card.translation;
+          document.getElementById('input-level').value = card.level;
+          document.getElementById('input-category').value = card.category;
+          document.getElementById('input-example-en').value = card.exampleEn;
+          document.getElementById('input-example-pt').value = card.examplePt || '';
+          document.getElementById('input-note').value = card.note || '';
+        }
+      } else {
+        document.getElementById('modal-card-title').textContent = 'Adicionar Novo Card';
+      }
+
+      openModal('modal-card');
+    }
+
+    function saveCardForm(e) {
+      e.preventDefault();
+      const deck = getActiveDeck();
+      const editId = document.getElementById('edit-card-id').value;
+
+      const cardData = {
+        id: editId || 'card-' + Date.now(),
+        term: document.getElementById('input-term').value.trim(),
+        ipa: document.getElementById('input-ipa').value.trim(),
+        translation: document.getElementById('input-translation').value.trim(),
+        level: document.getElementById('input-level').value,
+        category: document.getElementById('input-category').value.trim() || 'Geral',
+        exampleEn: document.getElementById('input-example-en').value.trim(),
+        examplePt: document.getElementById('input-example-pt').value.trim(),
+        note: document.getElementById('input-note').value.trim()
+      };
+
+      if (editId) {
+        const idx = deck.cards.findIndex(c => c.id === editId);
+        if (idx !== -1) deck.cards[idx] = cardData;
+        showToast('Card atualizado com sucesso!', 'success');
+      } else {
+        deck.cards.unshift(cardData);
+        showToast('Novo card adicionado ao baralho!', 'success');
+      }
+
+      saveState();
+      closeModal('modal-card');
+      rebuildStudyQueue();
+      if (currentTab === 'glossary') renderGlossary();
+    }
+
+    function deleteCard(cardId) {
+      const deck = getActiveDeck();
+      deck.cards = deck.cards.filter(c => c.id !== cardId);
+      delete appState.progress[cardId];
+      saveState();
+      rebuildStudyQueue();
+      renderGlossary();
+      showToast('Card removido.', 'info');
+    }
+
+    function createNewDeck(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-deck-name').value.trim();
+      const desc = document.getElementById('new-deck-desc').value.trim();
+      if (!name) return;
+
+      const newDeck = {
+        id: 'deck-' + Date.now(),
+        name: name,
+        description: desc,
+        isBuiltIn: false,
+        cards: []
+      };
+
+      appState.decks.push(newDeck);
+      appState.activeDeckId = newDeck.id;
+      saveState();
+
+      populateDeckSelector();
+      closeModal('modal-new-deck');
+      document.getElementById('new-deck-name').value = '';
+      document.getElementById('new-deck-desc').value = '';
+
+      rebuildStudyQueue();
+      if (currentTab === 'glossary') renderGlossary();
+      showToast(`Tema "${name}" criado! Adicione seus cards.`, 'success');
+    }
+
+    function deleteCurrentDeck() {
+      if (appState.decks.length <= 1) return;
+      const deck = getActiveDeck();
+      appState.decks = appState.decks.filter(d => d.id !== deck.id);
+      appState.activeDeckId = appState.decks[0].id;
+      saveState();
+      populateDeckSelector();
+      rebuildStudyQueue();
+      renderGlossary();
+      showToast('Tema excluído.', 'info');
+    }
+
+    // =========================================================================
+    // 9. ESTATÍSTICAS & DASHBOARD
+    // =========================================================================
+    function renderStats() {
+      const deck = getActiveDeck();
+      if (!deck) return;
+
+      const total = deck.cards.length;
+      const mastered = deck.cards.filter(c => {
+        const p = getCardProgress(c.id);
+        return p.reps >= 2 && p.interval >= 3;
+      }).length;
+
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-mastered-pct').textContent = `${pct}% do baralho`;
+      document.getElementById('stat-reviewed-today').textContent = appState.stats.reviewedToday || 0;
+      document.getElementById('stat-streak').textContent = `${appState.stats.streak} ${appState.stats.streak === 1 ? 'dia' : 'dias'}`;
+
+      // Barras por nível
+      const levels = ['Intermediário', 'Avançado'];
+      const levelContainer = document.getElementById('stats-level-bars');
+      levelContainer.innerHTML = '';
+
+      levels.forEach(lvl => {
+        const lvlCards = deck.cards.filter(c => c.level === lvl);
+        const lvlMastered = lvlCards.filter(c => {
+          const p = getCardProgress(c.id);
+          return p.reps >= 2 && p.interval >= 3;
+        }).length;
+        const lvlPct = lvlCards.length > 0 ? Math.round((lvlMastered / lvlCards.length) * 100) : 0;
+
+        levelContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span>${lvl}</span>
+              <span>${lvlMastered} / ${lvlCards.length} (${lvlPct}%)</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: ${lvlPct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Barras por categoria
+      const catContainer = document.getElementById('stats-category-bars');
+      catContainer.innerHTML = '';
+      const catMap = {};
+      deck.cards.forEach(c => {
+        catMap[c.category] = (catMap[c.category] || 0) + 1;
+      });
+
+      Object.entries(catMap).forEach(([cat, count]) => {
+        const catPct = total > 0 ? Math.round((count / total) * 100) : 0;
+        catContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>${cat}</span>
+              <span class="text-slate-500">${count} cards (${catPct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-500 rounded-full" style="width: ${catPct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function resetFactoryDefaults() {
+      localStorage.removeItem(STORAGE_KEY);
+      appState.decks = JSON.parse(JSON.stringify(INITIAL_DECKS));
+      appState.activeDeckId = 'irish-agriculture';
+      appState.progress = {};
+      saveState();
+      populateDeckSelector();
+      rebuildStudyQueue();
+      renderStats();
+      showToast('Baralhos originais restaurados com sucesso!', 'success');
+    }
+
+    // =========================================================================
+    // 10. IMPORTAR & EXPORTAR JSON / CSV
+    // =========================================================================
+    function exportCurrentDeckJSON() {
+      const deck = getActiveDeck();
+      const blob = new Blob([JSON.stringify(deck, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${deck.id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arquivo JSON exportado!', 'success');
+    }
+
+    function exportCurrentDeckCSV() {
+      const deck = getActiveDeck();
+      const header = 'Termo;IPA;Traducao;Nivel;Categoria;Exemplo_EN;Exemplo_PT;Nota\n';
+      const rows = deck.cards
+        .map(c =>
+          [c.term, c.ipa, c.translation, c.level, c.category, c.exampleEn, c.examplePt, c.note]
+            .map(v => `"${(v || '').replace(/"/g, '""')}"`)
+            .join(';')
+        )
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${deck.id}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV exportada!', 'success');
+    }
+
+    function importCardsFromText() {
+      const raw = document.getElementById('import-textarea').value.trim();
+      if (!raw) {
+        showToast('Cole algum conteúdo JSON ou CSV antes de importar.', 'error');
+        return;
+      }
+
+      const deck = getActiveDeck();
+      let importedCount = 0;
+
+      try {
+        // Tenta parsear como JSON primeiro
+        if (raw.startsWith('{') || raw.startsWith('[')) {
+          const parsed = JSON.parse(raw);
+          const cardsArray = Array.isArray(parsed) ? parsed : parsed.cards || [];
+          cardsArray.forEach(item => {
+            if (item.term && item.translation) {
+              deck.cards.unshift({
+                id: 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                term: item.term,
+                ipa: item.ipa || '',
+                translation: item.translation,
+                level: item.level || 'Intermediário',
+                category: item.category || 'Importado',
+                exampleEn: item.exampleEn || item.term,
+                examplePt: item.examplePt || '',
+                note: item.note || ''
+              });
+              importedCount++;
+            }
+          });
+        } else {
+          // Parseia linhas separadas por ";"
+          const lines = raw.split('\n').filter(l => l.trim() !== '');
+          lines.forEach(line => {
+            const parts = line.split(';').map(p => p.trim().replace(/^"|"$/g, ''));
+            if (parts.length >= 2) {
+              deck.cards.unshift({
+                id: 'imp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                term: parts[0],
+                ipa: '',
+                translation: parts[1],
+                exampleEn: parts[2] || parts[0],
+                examplePt: parts[3] || '',
+                level: parts[4] === 'Avançado' ? 'Avançado' : 'Intermediário',
+                category: parts[5] || 'Importado',
+                note: parts[6] || ''
+              });
+              importedCount++;
+            }
+          });
+        }
+
+        if (importedCount > 0) {
+          saveState();
+          document.getElementById('import-textarea').value = '';
+          closeModal('modal-import-export');
+          rebuildStudyQueue();
+          if (currentTab === 'glossary') renderGlossary();
+          showToast(`${importedCount} cards importados com sucesso!`, 'success');
+        } else {
+          showToast('Nenhum card válido encontrado no texto informado.', 'error');
+        }
+      } catch (err) {
+        showToast('Erro ao processar importação. Verifique o formato.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 11. NAVEGAÇÃO, TEMA ESCURO, MODAIS E ATALHOS DE TECLADO
+    // =========================================================================
+    function populateDeckSelector() {
+      const select = document.getElementById('deck-selector');
+      select.innerHTML = '';
+      appState.decks.forEach(deck => {
+        const opt = document.createElement('option');
+        opt.value = deck.id;
+        opt.textContent = `${deck.name} (${deck.cards.length})`;
+        if (deck.id === appState.activeDeckId) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      select.onchange = e => {
+        appState.activeDeckId = e.target.value;
+        freePracticeMode = false;
+        saveState();
+        rebuildStudyQueue();
+        if (currentTab === 'glossary') renderGlossary();
+        if (currentTab === 'quiz') generateQuizQuestion();
+        if (currentTab === 'stats') renderStats();
+      };
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['flashcards', 'quiz', 'glossary', 'stats'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900';
+        }
+      });
+
+      if (tabName === 'quiz') generateQuizQuestion();
+      if (tabName === 'glossary') renderGlossary();
+      if (tabName === 'stats') renderStats();
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (appState.settings.darkMode) {
+        html.classList.add('dark');
+        icon.className = 'fa-solid fa-sun text-amber-400';
+      } else {
+        html.classList.remove('dark');
+        icon.className = 'fa-solid fa-moon';
+      }
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      appState.settings.darkMode = !appState.settings.darkMode;
+      saveState();
+      applyTheme();
+    });
+
+    function syncSettingsUI() {
+      document.getElementById('direction-label').textContent =
+        appState.settings.direction === 'EN_PT' ? 'EN → PT' : 'PT → EN';
+      document.getElementById('voice-accent').value = appState.settings.accent || 'en-IE';
+      document.getElementById('speed-toggle').textContent = `${(appState.settings.speed || 1.0).toFixed(2)}x`;
+
+      document.getElementById('voice-accent').onchange = e => {
+        appState.settings.accent = e.target.value;
+        saveState();
+      };
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'success'
+          ? 'bg-emerald-600 text-white'
+          : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', e => {
+        // Ignora atalhos se o usuário estiver digitando em um input/textarea
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (currentTab !== 'flashcards') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key.toLowerCase() === 'r') {
+          speakCurrentTerm();
+        } else if (isCardFlipped && ['1', '2', '3', '4'].includes(e.key)) {
+          rateCard(parseInt(e.key, 10));
+        }
+      });
+    }
+
+    // Inicializa ao carregar a página
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
