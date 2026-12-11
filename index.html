@@ -156,17 +156,20 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       
       <!-- Abas de Modo de Estudo -->
-      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
-        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm">
+      <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1 overflow-x-auto max-w-full">
+        <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm shrink-0">
           <i class="fa-solid fa-clone"></i> Flashcards
         </button>
-        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
+        <button onclick="switchTab('dictionary')" id="tab-dictionary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 shrink-0">
+          <i class="fa-solid fa-spell-check"></i> Dicionário & Treino
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 shrink-0">
           <i class="fa-solid fa-bolt"></i> Quiz Rápido
         </button>
-        <button onclick="switchTab('glossary')" id="tab-glossary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
-          <i class="fa-solid fa-book-open"></i> Glossário & Cards
+        <button onclick="switchTab('glossary')" id="tab-glossary" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 shrink-0">
+          <i class="fa-solid fa-layer-group"></i> Cards do Tema
         </button>
-        <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900">
+        <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 shrink-0">
           <i class="fa-solid fa-chart-pie"></i> Progresso
         </button>
       </div>
@@ -409,6 +412,232 @@
     </section>
 
     <!-- =================================================================== -->
+    <!-- ABA 1.5: DICIONÁRIO AVANÇADO & TREINO ATIVO (105+ VERBETES)         -->
+    <!-- =================================================================== -->
+    <section id="view-dictionary" class="hidden space-y-6">
+      
+      <!-- Cabeçalho do Dicionário + Seletor de Sub-modo (Explorar vs Treinar) -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+              105+ Termos & Expressões
+            </span>
+            <span class="text-xs font-semibold text-slate-400">B1/B2 Intermediário & C1/C2 Avançado</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Dicionário Rural Irlandês & Treino Intensivo</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Explore verbetes com IPA, sinônimos e áudio nativo, envie para os Flashcards ou treine escrita, tradução e contexto.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Seletor de Submodo do Dicionário -->
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
+            <button onclick="switchDictSubmode('browse')" id="dict-sub-browse" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-book"></i> Explorar Dicionário
+            </button>
+            <button onclick="switchDictSubmode('train')" id="dict-sub-train" class="px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-dumbbell text-amber-500"></i> Treino Ativo (3 Modos)
+            </button>
+          </div>
+
+          <button onclick="openDictWordModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Nova Palavra
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros Inteligentes do Dicionário (Compartilhada entre Explorar e Treinar) -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="relative sm:col-span-2">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <input id="dict-search" oninput="onDictFilterChange()" type="text" placeholder="Buscar palavra, tradução, definição ou sinônimo..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition" />
+        </div>
+
+        <select id="dict-category-filter" onchange="onDictFilterChange()" class="px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Todas as Categorias</option>
+        </select>
+
+        <select id="dict-level-filter" onchange="onDictFilterChange()" class="px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Todos os Níveis</option>
+          <option value="Intermediário">Intermediário (B1/B2)</option>
+          <option value="Avançado">Avançado (C1/C2)</option>
+        </select>
+
+        <select id="dict-status-filter" onchange="onDictFilterChange()" class="px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Status: Todas</option>
+          <option value="HARD">⭐ Marcadas p/ Treinar</option>
+          <option value="IN_CARDS">🗂️ Já nos Flashcards</option>
+          <option value="NOT_IN_CARDS">➕ Ainda não nos Cards</option>
+          <option value="CUSTOM">✍️ Adicionadas por mim</option>
+        </select>
+      </div>
+
+      <!-- SUB-VIEW A: EXPLORAR VERBETES DO DICIONÁRIO -->
+      <div id="dict-browse-panel" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Exibindo <span id="dict-result-count" class="text-slate-900 dark:text-white font-bold">0</span> verbetes encontrados
+          </p>
+          <button onclick="switchDictSubmode('train')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+            Treinar este filtro agora <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div id="dict-entries-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Verbetes renderizados via JS -->
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: TREINO ATIVO (3 MODOS DE ACTIVE RECALL) -->
+      <div id="dict-train-panel" class="hidden max-w-3xl mx-auto space-y-5">
+        
+        <!-- Seletor dos 3 Modos de Treino + Placar -->
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setDrillMode('spelling')" id="drill-btn-spelling" class="drill-mode-btn px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition flex items-center gap-1.5">
+              <i class="fa-solid fa-keyboard"></i> 1. Escrita / Ditado
+            </button>
+            <button onclick="setDrillMode('rapid')" id="drill-btn-rapid" class="drill-mode-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt"></i> 2. Tradução Rápida
+            </button>
+            <button onclick="setDrillMode('cloze')" id="drill-btn-cloze" class="drill-mode-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-puzzle-piece"></i> 3. Lacunas (Contexto)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-4 text-xs font-bold shrink-0">
+            <span class="text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-check-circle mr-1"></i> Acertos: <span id="drill-hits">0</span></span>
+            <span class="text-amber-500"><i class="fa-solid fa-fire mr-1"></i> Sequência: <span id="drill-streak">0</span></span>
+          </div>
+        </div>
+
+        <!-- Palco Principal do Treino Ativo -->
+        <div id="drill-stage" class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl space-y-6">
+          
+          <!-- Topo do Card de Treino -->
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="drill-level-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">Intermediário</span>
+              <span id="drill-pos-badge" class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Noun</span>
+              <span id="drill-cat-badge" class="text-xs text-slate-400 font-medium">Dairy & Cattle</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="drill-star-btn" onclick="toggleCurrentDrillHard()" title="Marcar como difícil para treinar mais" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950 text-slate-500 text-xs font-bold transition flex items-center gap-1">
+                <i class="fa-regular fa-star"></i> <span>Treinar mais</span>
+              </button>
+              <button onclick="speakDrillWord()" title="Ouvir pronúncia" class="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 hover:bg-emerald-100 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center transition">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- CONTEÚDO MODO 1: ESCRITA / DITADO -->
+          <div id="drill-content-spelling" class="space-y-5">
+            <div class="text-center space-y-2 py-2">
+              <span class="text-xs uppercase tracking-widest font-bold text-slate-400">Ouça o áudio e/ou leia o significado — digite o termo em inglês</span>
+              <h3 id="spell-prompt-pt" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Sala de ordenha</h3>
+              <p id="spell-prompt-def" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+                A specialized building or room on a dairy farm where cows are milked.
+              </p>
+              <div class="pt-1">
+                <button onclick="speakDrillWord()" class="px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-200 transition">
+                  <i class="fa-solid fa-ear-listen"></i> Ouvir Ditado Novamente
+                </button>
+              </div>
+            </div>
+
+            <div class="max-w-lg mx-auto space-y-3">
+              <div class="relative">
+                <input id="spell-input" type="text" autocomplete="off" spellcheck="false" placeholder="Digite a palavra ou expressão em inglês..." class="w-full px-4 py-3.5 text-center text-lg font-bold rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:outline-none transition" />
+              </div>
+
+              <div id="spell-hint-box" class="hidden text-center font-mono text-sm tracking-widest text-amber-600 dark:text-amber-400 font-bold"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button onclick="checkSpellingAnswer()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition">
+                  <i class="fa-solid fa-check mr-1"></i> Verificar Resposta
+                </button>
+                <button onclick="revealSpellingHint()" class="px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-xs font-bold transition">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Dica de Letra
+                </button>
+                <button onclick="revealSpellingFull()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition">
+                  Revelar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTEÚDO MODO 2: TRADUÇÃO RÁPIDA (FLASH DRILL) -->
+          <div id="drill-content-rapid" class="hidden space-y-5">
+            <div class="flex justify-center">
+              <button onclick="toggleRapidDirection()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-repeat text-emerald-600"></i> Direção: <span id="rapid-dir-label">Inglês → Português</span>
+              </button>
+            </div>
+
+            <div class="text-center py-4 space-y-2">
+              <h3 id="rapid-front-text" class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Milking parlour</h3>
+              <p id="rapid-ipa" class="font-mono text-sm text-emerald-600 dark:text-emerald-400">/ˈmɪlkɪŋ ˈpɑːrlər/</p>
+            </div>
+
+            <div id="rapid-answer-box" class="hidden p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-center space-y-2">
+              <p id="rapid-back-text" class="text-xl sm:text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">Sala de ordenha</p>
+              <p id="rapid-example-en" class="text-sm font-medium text-slate-700 dark:text-slate-200 italic">"We wash down the parlour after milking."</p>
+              <p id="rapid-example-pt" class="text-xs text-slate-500 dark:text-slate-400">"Lavamos a sala de ordenha após a ordenha."</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+              <button id="rapid-reveal-btn" onclick="revealRapidDrill()" class="px-8 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                <i class="fa-solid fa-eye mr-1.5"></i> Mostrar Tradução
+              </button>
+              <div id="rapid-eval-btns" class="hidden flex flex-wrap justify-center gap-3">
+                <button onclick="scoreRapidDrill(false)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow transition">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Preciso treinar mais
+                </button>
+                <button onclick="scoreRapidDrill(true)" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                  <i class="fa-solid fa-check mr-1"></i> Acertei! Próxima
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTEÚDO MODO 3: PREENCHER LACUNAS NO CONTEXTO (CLOZE) -->
+          <div id="drill-content-cloze" class="hidden space-y-5">
+            <div class="text-center space-y-2">
+              <span class="text-xs uppercase tracking-widest font-bold text-slate-400">Complete a frase real da fazenda irlandesa</span>
+              <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <p id="cloze-sentence" class="text-base sm:text-xl font-bold text-slate-800 dark:text-slate-100 leading-relaxed">
+                  "We have to wash down the herringbone __________ right after morning milking."
+                </p>
+                <p id="cloze-translation-hint" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 italic mt-2">
+                  Tradução: "Temos que lavar a sala de ordenha espinha-de-peixe logo após a ordenha da manhã."
+                </p>
+              </div>
+            </div>
+
+            <div id="cloze-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- 4 opções geradas via JS -->
+            </div>
+          </div>
+
+          <!-- Feedback Unificado + Botão Próximo -->
+          <div id="drill-feedback" class="hidden p-4 rounded-2xl text-xs sm:text-sm font-medium"></div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button id="drill-send-card-btn" onclick="sendCurrentDrillToFlashcards()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-clone text-emerald-600"></i> <span>Enviar p/ Flashcards SRS</span>
+            </button>
+
+            <button onclick="nextDrillItem()" class="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
+              Próxima Palavra <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- ABA 2: QUIZ RÁPIDO DE MÚLTIPLA ESCOLHA                              -->
     <!-- =================================================================== -->
     <section id="view-quiz" class="hidden max-w-2xl mx-auto space-y-6">
@@ -623,76 +852,96 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: CRIAR NOVO DECK / TEMA                                       -->
+  <!-- MODAL 4: ADICIONAR NOVA PALAVRA NO DICIONÁRIO PESSOAL                 -->
   <!-- ===================================================================== -->
-  <div id="modal-new-deck" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-5">
+  <div id="modal-dict-word" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Criar Novo Tema / Baralho</h3>
-        <button onclick="closeModal('modal-new-deck')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Adicionar Palavra ao Dicionário</h3>
+        <button onclick="closeModal('modal-dict-word')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">
-        Crie baralhos personalizados para qualquer área: Medicina, Construção Civil, Gastronomia, Entrevistas de Emprego, etc.
-      </p>
-      <form onsubmit="createNewDeck(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nome do Tema *</label>
-          <input id="new-deck-name" required type="text" placeholder="Ex: Construção Civil na Irlanda" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+      <form onsubmit="saveCustomDictWord(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Palavra / Expressão (EN) *</label>
+            <input id="dict-in-word" required type="text" placeholder="Ex: Tedder" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Classe Gramatical</label>
+            <select id="dict-in-pos" class="w-full px-3 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+              <option value="Noun">Noun (Subst.)</option>
+              <option value="Verb">Verb (Verbo)</option>
+              <option value="Phrasal Verb">Phrasal Verb</option>
+              <option value="Adjective">Adjective (Adj.)</option>
+              <option value="Idiom">Idiom / Slang</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Descrição Curta</label>
-          <input id="new-deck-desc" type="text" placeholder="Vocabulário de obras, ferramentas e segurança (Safe Pass)" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tradução (PT) *</label>
+            <input id="dict-in-pt" required type="text" placeholder="Ex: Espalhador / virador de feno" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Fonética (IPA)</label>
+            <input id="dict-in-ipa" type="text" placeholder="Ex: /ˈtɛdər/" class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+          </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Categoria</label>
+            <input id="dict-in-cat" type="text" value="Machinery & Tractors" placeholder="Ex: Machinery & Tractors" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nível</label>
+            <select id="dict-in-level" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+              <option value="Intermediário">Intermediário (B1/B2)</option>
+              <option value="Avançado">Avançado (C1/C2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Definição em Inglês</label>
+          <input id="dict-in-def" type="text" placeholder="A farm machine used to fluff up and spread cut grass for drying." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Frase de Exemplo (Inglês) *</label>
+          <textarea id="dict-in-ex-en" required rows="2" placeholder="We ran the tedder over the mowed grass to speed up wilting." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tradução do Exemplo (Português)</label>
+          <input id="dict-in-ex-pt" type="text" placeholder="Passamos o virador sobre o capim cortado para acelerar o emurchecimento." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Sinônimos / Relacionados</label>
+            <input id="dict-in-syn" type="text" placeholder="Hay tedder, mower, rake" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nota Cultural / Dica</label>
+            <input id="dict-in-note" type="text" placeholder="Muito usado na janela de sol entre chuvas." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <input id="dict-in-also-card" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          <label for="dict-in-also-card" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Também adicionar automaticamente aos Flashcards SRS</label>
+        </div>
+
         <div class="flex justify-end gap-3 pt-2">
-          <button type="button" onclick="closeModal('modal-new-deck')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">Criar Tema</button>
+          <button type="button" onclick="closeModal('modal-dict-word')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">Salvar no Dicionário</button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: IMPORTAR & EXPORTAR (JSON / CSV EM LOTE)                     -->
-  <!-- ===================================================================== -->
-  <div id="modal-import-export" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Importar & Exportar Baralhos</h3>
-        <button onclick="closeModal('modal-import-export')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- Exportação -->
-      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
-        <h4 class="text-sm font-bold text-slate-800 dark:text-white">Exportar Baralho Atual</h4>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Baixe o baralho selecionado para fazer backup ou compartilhar com outros estudantes.</p>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="exportCurrentDeckJSON()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-download"></i> Baixar JSON Completo
-          </button>
-          <button onclick="exportCurrentDeckCSV()" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-file-csv"></i> Baixar Planilha CSV
-          </button>
-        </div>
-      </div>
-
-      <!-- Importação em Lote -->
-      <div class="space-y-3">
-        <h4 class="text-sm font-bold text-slate-800 dark:text-white">Importar Cards no Tema Atual</h4>
-        <p class="text-xs text-slate-500 dark:text-slate-400">
-          Cole um JSON exportado ou linhas separadas por ponto e vírgula no formato:<br/>
-          <code class="text-emerald-600 dark:text-emerald-400">Termo em Inglês ; Tradução ; Exemplo em Inglês ; Tradução Exemplo ; Nível ; Categoria ; Nota</code>
-        </p>
-        <textarea id="import-textarea" rows="5" placeholder="Weanling ; Bezerro desmamado ; We sold twenty weanlings at the mart today. ; Vendemos vinte bezerros desmamados no leilão hoje. ; Avançado ; Livestock ; Termo muito comum nos leilões (marts) irlandeses." class="w-full p-3 text-xs font-mono rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-        <div class="flex justify-end gap-2">
-          <button onclick="importCardsFromText()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
-            <i class="fa-solid fa-file-import mr-1"></i> Importar Cards
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -1261,14 +1510,903 @@
     ];
 
     // =========================================================================
+    // 1.5 BASE DO DICIONÁRIO RURAL IRLANDÊS (70+ VERBETES EXTRAS + INTEGRAÇÃO)
+    // =========================================================================
+    const IRISH_DICTIONARY_BASE = [
+      // --- DAIRY & CATTLE ---
+      {
+        id: 'dict-1',
+        word: 'Calving',
+        pos: 'Noun / Gerund',
+        ipa: '/ˈkɑːvɪŋ/',
+        translation: 'Parição bovina (nascimento de bezerros)',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'The process of a cow giving birth to a calf.',
+        exampleEn: 'We installed a calving camera in the shed so we can monitor the cows at night.',
+        examplePt: 'Instalamos uma câmera de parição no galpão para monitorar as vacas à noite.',
+        synonyms: 'Parturition, calving down',
+        note: 'O verbo é "to calve" (o "l" é mudo: /kɑːv/).'
+      },
+      {
+        id: 'dict-2',
+        word: 'Weanling',
+        pos: 'Noun',
+        ipa: '/ˈwiːnlɪŋ/',
+        translation: 'Bezerro recém-desmamado (6 a 12 meses)',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'A young calf that has recently been separated from its mother’s milk.',
+        exampleEn: 'Autumn weanling sales at the mart attract buyers from all over Ireland and abroad.',
+        examplePt: 'As vendas de bezerros desmamados no outono atraem compradores de toda a Irlanda e do exterior.',
+        synonyms: 'Yearling, weaned calf',
+        note: 'Categoria comercial muito importante na pecuária de corte irlandesa.'
+      },
+      {
+        id: 'dict-3',
+        word: 'Bullock / Steer',
+        pos: 'Noun',
+        ipa: '/ˈbʊlək/ • /stɪər/',
+        translation: 'Novilho castrado (boi de engorda)',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'A castrated male bovine raised primarily for beef production.',
+        exampleEn: 'We finished thirty Hereford bullocks off grass before housing the rest for winter.',
+        examplePt: 'Terminamos trinta novilhos Hereford a pasto antes de recolher o restante para o inverno.',
+        synonyms: 'Steer, store cattle',
+        note: 'Na Irlanda e Reino Unido, "bullock" é muito mais usado do que o termo americano "steer".'
+      },
+      {
+        id: 'dict-4',
+        word: 'In-calf',
+        pos: 'Adjective',
+        ipa: '/ɪn kɑːf/',
+        translation: 'Prenhe (vaca ou novilha gestante)',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'Used to describe a cow or heifer that is pregnant.',
+        exampleEn: 'All forty in-calf heifers scanned positive and are due in February.',
+        examplePt: 'Todas as quarenta novilhas prenhes deram positivo no ultrassom e estão previstas para fevereiro.',
+        synonyms: 'Pregnant, carrying a calf',
+        note: 'Para ovelhas usa-se "in-lamb" e para éguas "in-foal".'
+      },
+      {
+        id: 'dict-5',
+        word: 'AI (Artificial Insemination)',
+        pos: 'Noun',
+        ipa: '/ˌeɪ ˈaɪ/',
+        translation: 'Inseminação Artificial',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'The manual introduction of semen into a cow’s reproductive tract for genetic improvement.',
+        exampleEn: 'The AI technician arrives at noon to serve the cows that came into heat this morning.',
+        examplePt: 'O técnico de inseminação chega ao meio-dia para inseminar as vacas que entraram no cio hoje de manhã.',
+        synonyms: 'Breeding, serving',
+        note: 'Na Irlanda, "to serve a cow" significa cobrir ou inseminar uma vaca.'
+      },
+      {
+        id: 'dict-6',
+        word: 'EBI (Economic Breeding Index)',
+        pos: 'Noun',
+        ipa: '/ˌiː biː ˈaɪ/',
+        translation: 'Índice Econômico de Melhoramento Genético (ICBF)',
+        level: 'Avançado',
+        category: 'Dairy & Cattle',
+        definition: 'An Irish genetic profit index helping farmers identify the most profitable dairy bulls and cows.',
+        exampleEn: 'Selecting high-EBI bulls has dramatically improved fertility and milk solids across Irish herds.',
+        examplePt: 'Selecionar touros de alto EBI melhorou drasticamente a fertilidade e os sólidos do leite nos rebanhos irlandeses.',
+        synonyms: 'Genetic merit index',
+        note: 'Gerenciado pela ICBF (Irish Cattle Breeding Federation).'
+      },
+      {
+        id: 'dict-7',
+        word: 'Mastitis',
+        pos: 'Noun',
+        ipa: '/mæˈstaɪtɪs/',
+        translation: 'Mastite (inflamação da glândula mamária)',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'An infection or inflammation of the udder tissue in dairy cows.',
+        exampleEn: 'Always strip the foremilk before attaching the clusters to spot clots from clinical mastitis.',
+        examplePt: 'Sempre retire os primeiros jatos de leite antes de acoplar as teteiras para detectar grumos de mastite clínica.',
+        synonyms: 'Udder infection',
+        note: '"Foremilking" ou "stripping" é obrigatório na rotina higiênica irlandesa.'
+      },
+      {
+        id: 'dict-8',
+        word: 'Slatted shed / Slatted tank',
+        pos: 'Noun',
+        ipa: '/ˈslætɪd ʃɛd/',
+        translation: 'Galpão com piso ripado de concreto sobre tanque de dejetos',
+        level: 'Avançado',
+        category: 'Dairy & Cattle',
+        definition: 'A livestock housing building with concrete slats allowing slurry to drop into an underground storage tank.',
+        exampleEn: 'Never enter a slatted shed while agitating slurry due to lethal hydrogen sulphide gas.',
+        examplePt: 'Nunca entre em um galpão ripado enquanto agita o chorume devido ao gás sulfídrico letal.',
+        synonyms: 'Slatted house, winter housing',
+        note: 'Regra número 1 de segurança rural na Irlanda: evacuar pessoas e animais antes de agitar o tanque ("agitating").'
+      },
+      {
+        id: 'dict-9',
+        word: 'Cull cow',
+        pos: 'Noun',
+        ipa: '/kʌl kaʊ/',
+        translation: 'Vaca de descarte',
+        level: 'Avançado',
+        category: 'Dairy & Cattle',
+        definition: 'A cow removed from the breeding or milking herd due to age, infertility, or low yield.',
+        exampleEn: 'We sent four empty cull cows to the factory after drying off.',
+        examplePt: 'Enviamos quatro vacas vazias de descarte para o frigorífico após a secagem.',
+        synonyms: 'Empty cow, cast cow',
+        note: 'Na Irlanda, frigoríficos de carne bovina são chamados de "meat factories".'
+      },
+      {
+        id: 'dict-10',
+        word: 'Teat sealer',
+        pos: 'Noun',
+        ipa: '/tiːt ˈsiːlər/',
+        translation: 'Selante interno de teto (usado na secagem)',
+        level: 'Avançado',
+        category: 'Dairy & Cattle',
+        definition: 'A sterile bismuth subnitrate paste infused into teats at drying off to block bacteria.',
+        exampleEn: 'Hygiene is critical when administering teat sealer so you do not trap bacteria inside the quarter.',
+        examplePt: 'A higiene é crítica ao aplicar o selante de teto para não prender bactérias dentro do quarto mamário.',
+        synonyms: 'Internal teat sealant',
+        note: 'Usado junto ou no lugar de antibióticos na secagem seletiva.'
+      },
+      {
+        id: 'dict-11',
+        word: 'Calf hutches / Igloos',
+        pos: 'Noun',
+        ipa: '/kɑːf ˈhʌtʃɪz/',
+        translation: 'Casinhas individuais / abrigos externos para bezerros',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'Individual ventilated plastic shelters used for rearing young calves outdoors.',
+        exampleEn: 'Bed the calf hutches deeply with fresh barley straw to keep newborns warm.',
+        examplePt: 'Forre bem as casinhas dos bezerros com palha fresca de cevada para manter os recém-nascidos aquecidos.',
+        synonyms: 'Calf pens, calf igloos',
+        note: '"To bed with straw" significa colocar cama de palha limpa.'
+      },
+      {
+        id: 'dict-12',
+        word: 'Meal / Concentrates',
+        pos: 'Noun',
+        ipa: '/miːl/ • /ˈkɒnsəntreɪts/',
+        translation: 'Ração concentrada / farelada fornecida na ordenha',
+        level: 'Intermediário',
+        category: 'Dairy & Cattle',
+        definition: 'Grain-based pelleted feed given to livestock to supplement grass or silage.',
+        exampleEn: 'We feed two kilos of high-energy meal per cow in the parlour during early lactation.',
+        examplePt: 'Fornecemos dois quilos de ração de alta energia por vaca na sala de ordenha no início da lactação.',
+        synonyms: 'Nuts, dairy ration, concentrates',
+        note: 'Em muitas fazendas irlandesas, pellets de ração também são chamados de "dairy nuts".'
+      },
+
+      // --- MACHINERY & TRACTORS ---
+      {
+        id: 'dict-13',
+        word: 'Tedder',
+        pos: 'Noun',
+        ipa: '/ˈtɛdər/',
+        translation: 'Espalhador / virador de forragem (feno ou pré-secado)',
+        level: 'Intermediário',
+        category: 'Machinery & Tractors',
+        definition: 'A tractor-drawn implement with rotating tines that fluffs and spreads cut grass to dry faster.',
+        exampleEn: 'We ran the tedder twice over the mowed grass to achieve thirty percent dry matter before baling.',
+        examplePt: 'Passamos o espalhador duas vezes sobre o capim cortado para atingir 30% de matéria seca antes de enfardar.',
+        synonyms: 'Hay tedder, grass spreader',
+        note: 'O verbo é "to ted" (espalhar o capim cortado).'
+      },
+      {
+        id: 'dict-14',
+        word: 'Swath / Windrow',
+        pos: 'Noun',
+        ipa: '/swɒθ/ • /ˈwɪndrəʊ/',
+        translation: 'Leira de capim ou cereal cortado no campo',
+        level: 'Avançado',
+        category: 'Machinery & Tractors',
+        definition: 'A long continuous row of cut grass or grain left in the field to dry before baling or harvesting.',
+        exampleEn: 'The rake gathered three mower rows into one neat swath for the self-propelled harvester.',
+        examplePt: 'O ancinho juntou três linhas de segadeira em uma leira organizada para a colhedora autopropelida.',
+        synonyms: 'Row, windrow',
+        note: 'O implemento que junta as leiras chama-se "grass rake" ou "swather".'
+      },
+      {
+        id: 'dict-15',
+        word: 'Baler & Wrapper',
+        pos: 'Noun',
+        ipa: '/ˈbeɪlər/ • /ˈræpər/',
+        translation: 'Enfardadeira e Plastificadora de fardos',
+        level: 'Intermediário',
+        category: 'Machinery & Tractors',
+        definition: 'Machinery used to compress cut grass or straw into bales and seal silage bales in plastic.',
+        exampleEn: 'Modern fusion baler-wrappers bale and wrap grass in a single pass, saving a second tractor.',
+        examplePt: 'Enfardadeiras-plastificadoras modernas enfardam e envolvem o capim em uma única passada, economizando um segundo trator.',
+        synonyms: 'Round baler, combi-baler',
+        note: 'A marca irlandesa McHale (fabricada em Ballinrobe, Co. Mayo) é líder mundial em balers.'
+      },
+      {
+        id: 'dict-16',
+        word: 'Front loader & Shear grab',
+        pos: 'Noun',
+        ipa: '/frʌnt ˈləʊdər/ • /ʃɪər ɡræb/',
+        translation: 'Carregador frontal e Concha cortadora de silagem',
+        level: 'Avançado',
+        category: 'Machinery & Tractors',
+        definition: 'Hydraulic tractor attachment with sharp blades designed to cut clean blocks out of a silage pit.',
+        exampleEn: 'Using a shear grab keeps the silage pit face tight and prevents secondary aerobic fermentation.',
+        examplePt: 'Usar uma concha cortadora mantém a face do silo compacta e evita fermentação aeróbica secundária.',
+        synonyms: 'Silage grab, block cutter',
+        note: 'Essencial para evitar aquecimento e mofo na parede aberta do silo.'
+      },
+      {
+        id: 'dict-17',
+        word: 'Diet feeder / Mixer wagon',
+        pos: 'Noun',
+        ipa: '/ˈdaɪət ˈfiːdər/',
+        translation: 'Vagão misturador de ração total (TMR)',
+        level: 'Avançado',
+        category: 'Machinery & Tractors',
+        definition: 'A trailed or self-propelled machine that chops and mixes silage, straw, and minerals.',
+        exampleEn: 'Load the straw first into the diet feeder so the knives chop it finely before adding pit silage.',
+        examplePt: 'Carregue a palha primeiro no vagão misturador para que as facas a piquem bem antes de adicionar silagem.',
+        synonyms: 'TMR wagon, tub feeder',
+        note: 'TMR = Total Mixed Ration.'
+      },
+      {
+        id: 'dict-18',
+        word: 'Slurry tanker & Agitator',
+        pos: 'Noun',
+        ipa: '/ˈslʌri ˈtæŋkər/',
+        translation: 'Tanque distribuidor de chorume e Agitador de tanque',
+        level: 'Intermediário',
+        category: 'Machinery & Tractors',
+        definition: 'A vacuum tanker pulled by a tractor to pump and spread liquid manure onto fields.',
+        exampleEn: 'Agitate the slurry tank thoroughly for two hours before filling the vacuum tanker.',
+        examplePt: 'Agite bem o tanque de chorume por duas horas antes de encher o tanque a vácuo.',
+        synonyms: 'Vacuum tanker, spreader',
+        note: 'Os tanques a vácuo criam sucção para puxar o chorume pelo mangote ("suction hose").'
+      },
+      {
+        id: 'dict-19',
+        word: 'Three-point linkage',
+        pos: 'Noun',
+        ipa: '/θriː pɔɪnt ˈlɪŋkɪdʒ/',
+        translation: 'Sistema hidráulico de engate de três pontos do trator',
+        level: 'Avançado',
+        category: 'Machinery & Tractors',
+        definition: 'The standard hydraulic mechanism at the rear of a tractor used to attach and lift implements.',
+        exampleEn: 'Adjust the top link on the three-point linkage so the fertiliser spreader sits completely level.',
+        examplePt: 'Ajuste o braço do terceiro ponto no engate hidráulico para que o distribuidor de adubo fique totalmente nivelado.',
+        synonyms: 'Three-point hitch, hydraulic arms',
+        note: '"Top link" = braço superior do terceiro ponto.'
+      },
+      {
+        id: 'dict-20',
+        word: 'Teleporter / Telehandler',
+        pos: 'Noun',
+        ipa: '/ˈtɛlɪpɔːrtər/',
+        translation: 'Manipulador telescópico',
+        level: 'Intermediário',
+        category: 'Machinery & Tractors',
+        definition: 'A versatile four-wheel-drive lifting machine with a telescopic boom used around the farmyard.',
+        exampleEn: 'Use the teleporter with bale spikes to stack straw bales high in the hay barn.',
+        examplePt: 'Use o manipulador telescópico com garfos para empilhar fardos de palha bem alto no galpão.',
+        synonyms: 'Loadall, telescopic loader',
+        note: 'Na Irlanda e Reino Unido, muita gente chama qualquer telehandler de "Loadall" ou "Teleporter".'
+      },
+      {
+        id: 'dict-21',
+        word: 'Mower conditioner',
+        pos: 'Noun',
+        ipa: '/ˈməʊər kənˈdɪʃənər/',
+        translation: 'Segadeira condicionadora de forragem',
+        level: 'Avançado',
+        category: 'Machinery & Tractors',
+        definition: 'A grass-cutting machine that crimps plant stems to accelerate moisture loss after mowing.',
+        exampleEn: 'Set the mower conditioner height to five centimetres to protect the grass crown for fast regrowth.',
+        examplePt: 'Ajuste a altura da segadeira condicionadora para cinco centímetros para proteger a coroa do capim e garantir rebrota rápida.',
+        synonyms: 'Disc mower, grass mower',
+        note: 'Cortar baixo demais ("scalping") atrasa a rebrota do piquete.'
+      },
+      {
+        id: 'dict-22',
+        word: 'Fertiliser spreader',
+        pos: 'Noun',
+        ipa: '/ˈfɜːrtɪlaɪzər ˈsprɛdər/',
+        translation: 'Distribuidor / adubadeira centrífuga de fertilizante',
+        level: 'Intermediário',
+        category: 'Machinery & Tractors',
+        definition: 'A tractor-mounted hopper with spinning discs that broadcasts granular fertiliser evenly.',
+        exampleEn: 'Calibrate the twin-disc fertiliser spreader and use border control along hedgerows and streams.',
+        examplePt: 'Calibre o distribuidor de disco duplo e use o limitador de bordadura ao longo de cercas vivas e riachos.',
+        synonyms: 'Broadcaster, wagtail spreader',
+        note: 'Atenção à grafia irlandesa/britânica: "fertiliser" com "s".'
+      },
+
+      // --- GRASSLAND & SOIL ---
+      {
+        id: 'dict-23',
+        word: 'Perennial ryegrass',
+        pos: 'Noun',
+        ipa: '/pəˈrɛniəl ˈraɪɡrɑːs/',
+        translation: 'Azevém perene (base das pastagens irlandesas)',
+        level: 'Intermediário',
+        category: 'Grassland & Soil',
+        definition: 'The dominant high-yielding pasture grass species grown across Irish dairy and beef farms.',
+        exampleEn: 'A dense sward of perennial ryegrass and white clover fixes nitrogen naturally and boosts milk protein.',
+        examplePt: 'Um relvado denso de azevém perene e trevo branco fixa nitrogênio naturalmente e aumenta a proteína do leite.',
+        synonyms: 'PRG, ryegrass sward',
+        note: 'Mais de 80% das terras agrícolas da Irlanda são cobertas por pastagens.'
+      },
+      {
+        id: 'dict-24',
+        word: 'White clover',
+        pos: 'Noun',
+        ipa: '/waɪt ˈkləʊvər/',
+        translation: 'Trevo branco (leguminosa fixadora de nitrogênio)',
+        level: 'Intermediário',
+        category: 'Grassland & Soil',
+        definition: 'A forage legume sown with ryegrass that captures atmospheric nitrogen and improves digestibility.',
+        exampleEn: 'Incorporating white clover into grazing swards can reduce chemical nitrogen usage by up to 100 kg per hectare.',
+        examplePt: 'Incorporar trevo branco nas pastagens pode reduzir o uso de nitrogênio químico em até 100 kg por hectare.',
+        synonyms: 'Clover sward, Trifolium repens',
+        note: 'Símbolo cultural da Irlanda (Shamrock) e peça-chave da sustentabilidade agrícola moderna.'
+      },
+      {
+        id: 'dict-25',
+        word: 'Reseeding',
+        pos: 'Noun / Gerund',
+        ipa: '/ˌriːˈsiːdɪŋ/',
+        translation: 'Renovação / ressemeadura de pastagem degradada',
+        level: 'Intermediário',
+        category: 'Grassland & Soil',
+        definition: 'The process of spraying off old unproductive pasture and sowing fresh grass and clover seeds.',
+        exampleEn: 'We plan to reseed ten percent of the grazing platform every spring to keep swards productive.',
+        examplePt: 'Planejamos ressemear dez por cento da plataforma de pastejo toda primavera para manter os pastos produtivos.',
+        synonyms: 'Pasture renewal, sowing down',
+        note: 'Pastos antigos infestados de ervas daninhas são chamados de "worn-out swards".'
+      },
+      {
+        id: 'dict-26',
+        word: 'Lime spreading',
+        pos: 'Noun',
+        ipa: '/laɪm ˈsprɛdɪŋ/',
+        translation: 'Calagem (aplicação de calcário para corrigir acidez do solo)',
+        level: 'Intermediário',
+        category: 'Grassland & Soil',
+        definition: 'Applying ground limestone to agricultural soil to raise pH and unlock soil nutrients.',
+        exampleEn: 'Soil samples showed a pH of 5.6, so we ordered forty tonnes of ground limestone for lime spreading.',
+        examplePt: 'As amostras de solo mostraram pH de 5,6, então encomendamos quarenta toneladas de calcário moído para calagem.',
+        synonyms: 'Liming, soil conditioning',
+        note: 'O pH ideal para solos minerais na Irlanda é 6.3 a 6.5.'
+      },
+      {
+        id: 'dict-27',
+        word: 'Waterlogged / Heavy clay',
+        pos: 'Adjective / Noun',
+        ipa: '/ˈwɔːtərlɒɡd/ • /ˈhɛvi kleɪ/',
+        translation: 'Encharcado / Solo argiloso pesado',
+        level: 'Intermediário',
+        category: 'Grassland & Soil',
+        definition: 'Soil saturated with water due to poor drainage and high rainfall.',
+        exampleEn: 'Field drainage pipes are blocked, leaving the lower meadow completely waterlogged after winter storms.',
+        examplePt: 'Os tubos de drenagem do campo estão entupidos, deixando o prado inferior totalmente encharcado após tempestades de inverno.',
+        synonyms: 'Saturated, boggy, wet ground',
+        note: 'Condados do oeste e noroeste (como Leitrim e Mayo) têm muitos solos "heavy clay".'
+      },
+      {
+        id: 'dict-28',
+        word: 'Rushes',
+        pos: 'Noun (Plural)',
+        ipa: '/ˈrʌʃɪz/',
+        translation: 'Juncos (planta invasora típica de pastos úmidos)',
+        level: 'Avançado',
+        category: 'Grassland & Soil',
+        definition: 'Tough grass-like weeds that thrive in poorly drained, acidic Irish pastures.',
+        exampleEn: 'Topping the rushes in July and improving land drainage helps reclaim wet grazing ground.',
+        examplePt: 'Roçar os juncos em julho e melhorar a drenagem da terra ajuda a recuperar pastagens úmidas.',
+        synonyms: 'Soft rush, Juncus',
+        note: '"Topping" significa roçar o pasto alto para eliminar talos duros e ervas daninhas.'
+      },
+      {
+        id: 'dict-29',
+        word: 'Sward',
+        pos: 'Noun',
+        ipa: '/swɔːrd/',
+        translation: 'Cobertura vegetal do pasto / relvado',
+        level: 'Avançado',
+        category: 'Grassland & Soil',
+        definition: 'An expanse of grass-covered ground; the leafy canopy of a pasture.',
+        exampleEn: 'Graze the sward down to four centimetres to maintain high grass quality in the next rotation.',
+        examplePt: 'Pasteje o relvado até quatro centímetros para manter alta qualidade do capim na próxima rotação.',
+        synonyms: 'Pasture canopy, turf, grass cover',
+        note: 'Palavra técnica onipresente nos boletins semanais do Teagasc.'
+      },
+      {
+        id: 'dict-30',
+        word: 'Grass cover (kg DM/ha)',
+        pos: 'Noun',
+        ipa: '/ɡrɑːs ˈkʌvər/',
+        translation: 'Oferta / massa de forragem disponível (kg de matéria seca/ha)',
+        level: 'Avançado',
+        category: 'Grassland & Soil',
+        definition: 'The total amount of usable grass available per hectare measured in kilograms of dry matter.',
+        exampleEn: 'Walk the farm weekly with a plate meter to record your average farm cover.',
+        examplePt: 'Caminhe pela fazenda semanalmente com um prato medidor para registrar a cobertura média de pasto.',
+        synonyms: 'Farm cover, herbage mass',
+        note: '"Plate meter" é o prato medidor de altura e densidade do pasto.'
+      },
+
+      // --- SHEEP & MART ---
+      {
+        id: 'dict-31',
+        word: 'Flock',
+        pos: 'Noun',
+        ipa: '/flɒk/',
+        translation: 'Rebanho de ovelhas (ou aves)',
+        level: 'Intermediário',
+        category: 'Sheep & Mart',
+        definition: 'A group of sheep managed together on a farm.',
+        exampleEn: 'Scanning the ewe flock in January tells us how many singles, twins, and triplets to expect.',
+        examplePt: 'Fazer ultrassom no rebanho de ovelhas em janeiro nos diz quantos partos simples, gêmeos e trigêmeos esperar.',
+        synonyms: 'Sheep herd, mob',
+        note: 'Para gado bovino usa-se "herd"; para ovelhas usa-se "flock".'
+      },
+      {
+        id: 'dict-32',
+        word: 'Shearing',
+        pos: 'Noun / Gerund',
+        ipa: '/ˈʃɪərɪŋ/',
+        translation: 'Tosquia das ovelhas',
+        level: 'Intermediário',
+        category: 'Sheep & Mart',
+        definition: 'The annual process of cutting the woollen fleece off sheep in late spring or early summer.',
+        exampleEn: 'Contract shearers clipped three hundred ewes in a single day before the heatwave.',
+        examplePt: 'Tosquiadores terceirizados tosquiaram trezentas ovelhas em um único dia antes da onda de calor.',
+        synonyms: 'Clipping, wool harvesting',
+        note: 'A lã cortada chama-se "fleece".'
+      },
+      {
+        id: 'dict-33',
+        word: 'Dipping (Sheep dip)',
+        pos: 'Noun',
+        ipa: '/ˈdɪpɪŋ/',
+        translation: 'Banho antiparasitário de imersão para ovelhas',
+        level: 'Avançado',
+        category: 'Sheep & Mart',
+        definition: 'Submerging sheep in an insecticide/fungicide bath to prevent sheep scab and blowfly strike.',
+        exampleEn: 'Mobile sheep dipping units visit upland farms every autumn to control external parasites.',
+        examplePt: 'Unidades móveis de banho de imersão visitam fazendas de montanha todo outono para controlar parasitas externos.',
+        synonyms: 'Plunge dipping, parasite bath',
+        note: '"Flystrike" (miíase/bicheira) é um risco sério no verão úmido irlandês.'
+      },
+      {
+        id: 'dict-34',
+        word: 'Hogget',
+        pos: 'Noun',
+        ipa: '/ˈhɒɡɪt/',
+        translation: 'Borrego / ovino jovem entre 1 e 2 anos (antes da primeira tosquia)',
+        level: 'Avançado',
+        category: 'Sheep & Mart',
+        definition: 'A young sheep from weaning until its first shearing or first lambing.',
+        exampleEn: 'Spring hoggets fetched record prices at the mart ahead of the Easter trade.',
+        examplePt: 'Borregos de primavera alcançaram preços recordes no leilão antes do comércio de Páscoa.',
+        synonyms: 'Yearling sheep, shearling',
+        note: 'Termo clássico da ovinocultura irlandesa e britânica.'
+      },
+      {
+        id: 'dict-35',
+        word: 'Hill farming / Commonage',
+        pos: 'Noun',
+        ipa: '/hɪl ˈfɑːrmɪŋ/ • /ˈkɒmənɪdʒ/',
+        translation: 'Pecuária de montanha / Pastagem comunitária aberta',
+        level: 'Avançado',
+        category: 'Sheep & Mart',
+        definition: 'Extensive sheep grazing on rugged uplands where multiple farmers share grazing rights.',
+        exampleEn: 'Blackface Mountain sheep are hardy enough to thrive on unfenced commonage in Connemara.',
+        examplePt: 'Ovelhas Scottish Blackface são rústicas o suficiente para prosperar em áreas comunitárias sem cercas em Connemara.',
+        synonyms: 'Upland grazing, mountain run',
+        note: 'Muito comum em Wicklow, Kerry, Donegal e Connemara.'
+      },
+      {
+        id: 'dict-36',
+        word: 'Fostering (a lamb)',
+        pos: 'Verb / Gerund',
+        ipa: '/ˈfɒstərɪŋ/',
+        translation: 'Adoção de cordeiro órfão ou trigêmeo por outra ovelha',
+        level: 'Avançado',
+        category: 'Sheep & Mart',
+        definition: 'Encouraging a ewe that lost her lamb or has abundant milk to accept and nurse another lamb.',
+        exampleEn: 'We used a fostering crate and rubbed birth fluids on the orphan lamb so the ewe would accept it.',
+        examplePt: 'Usamos uma baia de adoção e esfregamos fluidos do parto no cordeiro órfão para que a ovelha o aceitasse.',
+        synonyms: 'Adopting, wet-nursing',
+        note: 'Técnica essencial durante o pico do lambing.'
+      },
+      {
+        id: 'dict-37',
+        word: 'Auctioneer & Ring',
+        pos: 'Noun',
+        ipa: '/ˌɔːkʃəˈnɪər/ • /rɪŋ/',
+        translation: 'Leiloeiro e Pista de leilão do Mart',
+        level: 'Intermediário',
+        category: 'Sheep & Mart',
+        definition: 'The person conducting bids and the circular enclosure where cattle or sheep are displayed at a mart.',
+        exampleEn: 'Keep your eye on the auctioneer in the ring; a slight nod of the head counts as a bid.',
+        examplePt: 'Fique de olho no leiloeiro na pista; um leve aceno de cabeça conta como um lance.',
+        synonyms: 'Sale ring, bidder',
+        note: 'Hoje muitos marts irlandeses usam plataformas híbridas como MartEye para lances online.'
+      },
+
+      // --- CROPS & TILLAGE ---
+      {
+        id: 'dict-38',
+        word: 'Winter wheat & Spring barley',
+        pos: 'Noun',
+        ipa: '/ˈwɪntər wiːt/',
+        translation: 'Trigo de inverno e Cevada de primavera',
+        level: 'Intermediário',
+        category: 'Crops & Tillage',
+        definition: 'Cereal crops sown either in autumn (winter) or spring depending on soil conditions and rotation.',
+        exampleEn: 'Wet autumn weather delayed winter wheat sowing, forcing growers to plant more spring barley.',
+        examplePt: 'O clima úmido de outono atrasou o plantio do trigo de inverno, forçando produtores a plantar mais cevada de primavera.',
+        synonyms: 'Winter cereals, spring corn',
+        note: 'Na Irlanda e Reino Unido, "corn" refere-se historicamente a cereais como trigo, cevada e aveia (não apenas milho).'
+      },
+      {
+        id: 'dict-39',
+        word: 'Stubble',
+        pos: 'Noun',
+        ipa: '/ˈstʌbəl/',
+        translation: 'Restolho / palhada remanescente após a colheita de grãos',
+        level: 'Intermediário',
+        category: 'Crops & Tillage',
+        definition: 'The short stalks of cereal crops left standing in the field after harvesting.',
+        exampleEn: 'Under nitrates rules, farmers must shallow-cultivate stubble fields within fourteen days of harvest.',
+        examplePt: 'Sob as regras de nitratos, agricultores devem cultivar superficialmente o restolho em até quatorze dias após a colheita.',
+        synonyms: 'Crop residue, stalks',
+        note: 'O cultivo superficial estimula a germinação espontânea ("volunteers") para capturar nitratos.'
+      },
+      {
+        id: 'dict-40',
+        word: 'Catch crop / Cover crop',
+        pos: 'Noun',
+        ipa: '/kætʃ krɒp/',
+        translation: 'Cultura de cobertura / entressafra (nabo forrageiro, facélia, etc.)',
+        level: 'Avançado',
+        category: 'Crops & Tillage',
+        definition: 'A fast-growing crop sown between main crops to prevent nutrient leaching and feed livestock over winter.',
+        exampleEn: 'Sowing fodder rape and leafy turnips as a catch crop provides cheap winter grazing for store lambs.',
+        examplePt: 'Semear colza forrageira e nabos como cultura de cobertura fornece pastejo barato de inverno para cordeiros.',
+        synonyms: 'Green cover, winter forage crop',
+        note: 'Muito incentivado pelos esquemas ambientais irlandeses.'
+      },
+      {
+        id: 'dict-41',
+        word: 'Headland',
+        pos: 'Noun',
+        ipa: '/ˈhɛdlənd/',
+        translation: 'Cabeceira do talhão (faixa de manobra nas bordas da lavoura)',
+        level: 'Avançado',
+        category: 'Crops & Tillage',
+        definition: 'The strip of land at each end of a ploughed or planted field where tractors turn around.',
+        exampleEn: 'Lift the plough cleanly on the headland so you leave enough room to turn without compacting soil.',
+        examplePt: 'Levante o arado no ponto certo na cabeceira para deixar espaço suficiente para manobrar sem compactar o solo.',
+        synonyms: 'Field margin, turning strip',
+        note: 'Normalmente semeia-se a cabeceira por último ("sowing out the headlands").'
+      },
+      {
+        id: 'dict-42',
+        word: 'Blight (Potato blight)',
+        pos: 'Noun',
+        ipa: '/blaɪt/',
+        translation: 'Requeima da batata (doença fúngica Phytophthora infestans)',
+        level: 'Intermediário',
+        category: 'Crops & Tillage',
+        definition: 'A devastating fungal-like disease affecting potatoes and tomatoes in warm, humid weather.',
+        exampleEn: 'Met Éireann issued a blight warning, so potato growers are applying preventative fungicide sprays.',
+        examplePt: 'O serviço meteorológico Met Éireann emitiu um alerta de requeima, então os bataticultores estão aplicando fungicidas preventivos.',
+        synonyms: 'Late blight, crop disease',
+        note: 'Doença historicamente marcante na Irlanda (causa da Grande Fome de 1845) e ainda monitorada semanalmente.'
+      },
+      {
+        id: 'dict-43',
+        word: 'Tramlines',
+        pos: 'Noun (Plural)',
+        ipa: '/ˈtræmlaɪnz/',
+        translation: 'Rastros de pulverização (linhas não semeadas para passagem de rodas)',
+        level: 'Avançado',
+        category: 'Crops & Tillage',
+        definition: 'Unsown wheel tracks left intentionally in cereal fields to guide tractors during spraying and fertilising.',
+        exampleEn: 'Using GPS guidance ensures accurate tramlines and prevents overlapping chemical applications.',
+        examplePt: 'Usar orientação por GPS garante rastros precisos e evita sobreposição na aplicação de defensivos.',
+        synonyms: 'Wheel tracks, spray tracks',
+        note: 'Essencial para precisão em pulverizadores de barra larga ("boom sprayers").'
+      },
+      {
+        id: 'dict-44',
+        word: 'Moisture content',
+        pos: 'Noun',
+        ipa: '/ˈmɔɪstʃər ˈkɒntɛnt/',
+        translation: 'Teor de umidade do grão colhido',
+        level: 'Intermediário',
+        category: 'Crops & Tillage',
+        definition: 'The percentage of water present in harvested grain, determining drying costs and storage safety.',
+        exampleEn: 'The barley came off the combine at nineteen percent moisture, so it went straight to the grain dryer.',
+        examplePt: 'A cevada saiu da colheitadeira com dezenove por cento de umidade, então foi direto para o secador de grãos.',
+        synonyms: 'Grain moisture',
+        note: 'Na Irlanda raramente se colhe grão seco abaixo de 15% direto da lavoura devido à umidade atlântica.'
+      },
+
+      // --- IRISH FARM SLANG & WEATHER ---
+      {
+        id: 'dict-45',
+        word: 'Grand',
+        pos: 'Adjective',
+        ipa: '/ɡrænd/',
+        translation: 'Ótimo, tranquilo, bom, bem (uso irlandês)',
+        level: 'Intermediário',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'In Hiberno-English, means fine, satisfactory, pleasant, or "no problem at all".',
+        exampleEn: 'The weather forecast looks grand for saving hay over the next three days.',
+        examplePt: 'A previsão do tempo parece ótima para fazer feno nos próximos três dias.',
+        synonyms: 'Fine, alright, decent',
+        note: 'Na Irlanda, "grand" não significa "grandioso", mas sim "tudo certo / bom".'
+      },
+      {
+        id: 'dict-46',
+        word: 'Lashing rain / Bucketing down',
+        pos: 'Idiom',
+        ipa: '/ˈlæʃɪŋ reɪn/',
+        translation: 'Chovendo torrencialmente / caindo um toró',
+        level: 'Intermediário',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'Heavy, driving rain typical of Atlantic weather fronts hitting Ireland.',
+        exampleEn: 'It has been lashing rain since dawn, so we are doing maintenance jobs inside the workshop.',
+        examplePt: 'Está chovendo torrencialmente desde o amanhecer, então estamos fazendo manutenção dentro da oficina.',
+        synonyms: 'Pouring, teeming, pelting down',
+        note: 'Outra expressão muito comum: "It’s teeming down".'
+      },
+      {
+        id: 'dict-47',
+        word: 'Muck & Slurry',
+        pos: 'Noun',
+        ipa: '/mʌk/',
+        translation: 'Lama, esterco ou sujeira pesada da fazenda',
+        level: 'Intermediário',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'Mud, farmyard manure, or thick dirt accumulated around yards and gateways.',
+        exampleEn: 'Scrape the muck off the yard before the milk lorry reverses up to the dairy.',
+        examplePt: 'Raspe a lama do pátio antes que o caminhão do leite dê ré até a sala do tanque.',
+        synonyms: 'Mud, filth, dung',
+        note: '"Muck spreader" é o distribuidor de esterco sólido.'
+      },
+      {
+        id: 'dict-48',
+        word: 'Boreen',
+        pos: 'Noun',
+        ipa: '/bɔːˈriːn/',
+        translation: 'Estradinha rural estreita (geralmente com grama no meio)',
+        level: 'Avançado',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'A narrow country lane or unpaved track in rural Ireland, from Irish "bóithrín" (little road).',
+        exampleEn: 'Watch out for oncoming tractors when driving down the narrow boreen to the river meadows.',
+        examplePt: 'Cuidado com tratores vindo na direção contrária ao dirigir pela estradinha estreita até os pastos do rio.',
+        synonyms: 'Country lane, farm track',
+        note: 'Palavra vinda diretamente do gaélico irlandês.'
+      },
+      {
+        id: 'dict-49',
+        word: 'Gale-force winds',
+        pos: 'Noun',
+        ipa: '/ɡeɪl fɔːrs wɪndz/',
+        translation: 'Ventos com força de vendaval (alertas amarelo/laranja/vermelho)',
+        level: 'Intermediário',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'Extremely strong winds (over 62 km/h) frequently accompanying winter storms in Ireland.',
+        exampleEn: 'Secure all barn doors and check loose tin sheets on the shed roof ahead of the gale-force winds.',
+        examplePt: 'Tranque todas as portas dos galpões e verifique telhas soltas no telhado antes dos ventos fortes.',
+        synonyms: 'Storm gusts, high winds',
+        note: 'Telhas metálicas onduladas na Irlanda são chamadas de "corrugated iron" ou "tin sheets".'
+      },
+      {
+        id: 'dict-50',
+        word: 'Ditch / Sheugh',
+        pos: 'Noun',
+        ipa: '/dɪtʃ/ • /ʃʊx/',
+        translation: 'Vala de drenagem ou talude de cerca viva',
+        level: 'Avançado',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'A trench dug along field boundaries to drain excess rainwater; in Ulster/border counties called a sheugh.',
+        exampleEn: 'Clean out the open ditches with the digger in autumn so water flows freely off the paddocks.',
+        examplePt: 'Limpe as valas abertas com a escavadeira no outono para que a água escoe livremente dos piquetes.',
+        synonyms: 'Drain, trench, dyke',
+        note: '"Digger" é como se chama escavadeira hidráulica na Irlanda.'
+      },
+      {
+        id: 'dict-51',
+        word: 'Saving hay',
+        pos: 'Idiom / Gerund',
+        ipa: '/ˈseɪvɪŋ heɪ/',
+        translation: 'Fazer e colher feno seco aproveitando dias de sol',
+        level: 'Avançado',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'The traditional Irish expression for cutting, tedding, baling, and storing dry hay before rain returns.',
+        exampleEn: 'Everyone drops everything in June when there is a four-day dry spell for saving hay.',
+        examplePt: 'Todo mundo larga tudo em junho quando há uma janela seca de quatro dias para fazer feno.',
+        synonyms: 'Haymaking',
+        note: 'Na Irlanda diz-se "saving hay" (salvar o feno da chuva), não apenas "making hay".'
+      },
+      {
+        id: 'dict-52',
+        word: 'Flat out',
+        pos: 'Idiom',
+        ipa: '/flæt aʊt/',
+        translation: 'Trabalhando a todo vapor / extremamente ocupado',
+        level: 'Intermediário',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'Working at maximum speed and capacity during peak farming seasons.',
+        exampleEn: 'Contractors are flat out drawing silage from six in the morning until dark.',
+        examplePt: 'Os terceirizados estão trabalhando a todo vapor puxando silagem das seis da manhã até escurecer.',
+        synonyms: 'Snowed under, working non-stop',
+        note: '"Drawing silage" = transportar a silagem cortada do campo até o silo.'
+      },
+      {
+        id: 'dict-53',
+        word: 'Cows broke out',
+        pos: 'Phrasal Verb',
+        ipa: '/kaʊz brəʊk aʊt/',
+        translation: 'As vacas escaparam / estouraram a cerca',
+        level: 'Intermediário',
+        category: 'Irish Farm Slang & Weather',
+        definition: 'When cattle escape from their paddock or field onto a road or neighbouring land.',
+        exampleEn: 'A fallen branch shorted the electric fence and the heifers broke out into the barley field.',
+        examplePt: 'Um galho caído deu curto na cerca elétrica e as novilhas escaparam para o campo de cevada.',
+        synonyms: 'Escaped, got out',
+        note: 'Verbo irregular: break out → broke out → broken out.'
+      },
+
+      // --- REGULATIONS, GRANTS & SAFETY ---
+      {
+        id: 'dict-54',
+        word: 'DAFM (Department of Agriculture, Food and the Marine)',
+        pos: 'Noun',
+        ipa: '/dæfm/',
+        translation: 'Ministério da Agricultura, Alimentação e Assuntos Marítimos da Irlanda',
+        level: 'Intermediário',
+        category: 'Regulations & Grants',
+        definition: 'The Irish government department responsible for agricultural policy, animal health, and farm payments.',
+        exampleEn: 'All calf births must be registered with DAFM within twenty-seven days using white cards or Agfood.ie.',
+        examplePt: 'Todos os nascimentos de bezerros devem ser registrados no DAFM em até 27 dias usando cartões brancos ou o portal Agfood.ie.',
+        synonyms: 'The Department',
+        note: 'Os agricultores irlandeses referem-se a ele simplesmente como "The Department".'
+      },
+      {
+        id: 'dict-55',
+        word: 'Bord Bia (Origin Green)',
+        pos: 'Noun',
+        ipa: '/bɔːrd ˈbiːə/',
+        translation: 'Conselho Irlandês de Alimentos (Auditoria de Sustentabilidade)',
+        level: 'Intermediário',
+        category: 'Regulations & Grants',
+        definition: 'The Irish Food Board responsible for quality assurance audits (SDAS/SBLAS) and Origin Green certification.',
+        exampleEn: 'We have our Bord Bia audit next Tuesday, so make sure the medicine cabinet and records are spotless.',
+        examplePt: 'Temos nossa auditoria do Bord Bia na próxima terça, então garanta que o armário de medicamentos e os registros estejam impecáveis.',
+        synonyms: 'Irish Food Board',
+        note: 'Em gaélico significa "Conselho de Alimentos" (pronuncia-se "Bórd Bía").'
+      },
+      {
+        id: 'dict-56',
+        word: 'TAMS (Targeted Agricultural Modernisation Schemes)',
+        pos: 'Noun',
+        ipa: '/tæmz/',
+        translation: 'Programa de Subsídio para Modernização Agrícola (40% a 60% de reembolso)',
+        level: 'Avançado',
+        category: 'Regulations & Grants',
+        definition: 'An Irish grant scheme co-funded by the EU providing financial aid for farm buildings and equipment.',
+        exampleEn: 'We applied for a sixty percent TAMS grant to install solar panels on the milking parlour roof.',
+        examplePt: 'Solicitamos um subsídio TAMS de sessenta por cento para instalar painéis solares no telhado da sala de ordenha.',
+        synonyms: 'Farm capital grant',
+        note: 'Jovens agricultores qualificados ("Trained Young Farmers") recebem taxa maior de subsídio.'
+      },
+      {
+        id: 'dict-57',
+        word: 'Stocking rate (LU/ha)',
+        pos: 'Noun',
+        ipa: '/ˈstɒkɪŋ reɪt/',
+        translation: 'Taxa de lotação animal (Unidades Animais por hectare)',
+        level: 'Avançado',
+        category: 'Regulations & Grants',
+        definition: 'The number of livestock units grazing per hectare of eligible agricultural land.',
+        exampleEn: 'Keeping organic nitrogen below 170 kg per hectare depends directly on your farm stocking rate.',
+        examplePt: 'Manter o nitrogênio orgânico abaixo de 170 kg por hectare depende diretamente da taxa de lotação da fazenda.',
+        synonyms: 'Grazing intensity, livestock density',
+        note: 'LU = Livestock Unit (1 vaca leiteira adulta = 1.0 LU).'
+      },
+      {
+        id: 'dict-58',
+        word: 'Buffer zone / Riparian strip',
+        pos: 'Noun',
+        ipa: '/ˈbʌfər zəʊn/',
+        translation: 'Faixa de proteção ambiental / mata ciliar junto a cursos d’água',
+        level: 'Avançado',
+        category: 'Regulations & Grants',
+        definition: 'An unfertilised, fenced-off strip of land beside rivers or drains to prevent nutrient runoff.',
+        exampleEn: 'You must leave at least a five-metre buffer zone when spreading slurry next to a watercourse.',
+        examplePt: 'Você deve deixar uma faixa de proteção de pelo menos cinco metros ao espalhar chorume próximo a um curso d’água.',
+        synonyms: 'Watercourse margin, fenced riparian zone',
+        note: 'Fiscalizado rigorosamente via satélite e inspeções cruzadas ("Cross-Compliance").'
+      },
+      {
+        id: 'dict-59',
+        word: 'Withdrawal period',
+        pos: 'Noun',
+        ipa: '/wɪðˈdrɔːəl ˈpɪəriəd/',
+        translation: 'Período de carência veterinária (antes de liberar leite ou abate)',
+        level: 'Avançado',
+        category: 'Regulations & Grants',
+        definition: 'The mandatory time after administering veterinary medicine before milk or meat can enter the food chain.',
+        exampleEn: 'Mark treated cows with red tail tape and dump their milk until the antibiotic withdrawal period expires.',
+        examplePt: 'Marque as vacas tratadas com fita vermelha na cauda e descarte o leite até que o período de carência do antibiótico termine.',
+        synonyms: 'Withholding period, medicine clearance',
+        note: 'Contaminar o tanque resfriador com antibiótico gera multas severas e descarte de todo o leite.'
+      },
+      {
+        id: 'dict-60',
+        word: 'Farm Safety Risk Assessment',
+        pos: 'Noun',
+        ipa: '/fɑːrm ˈseɪfti rɪsk əˈsɛsmənt/',
+        translation: 'Avaliação obrigatória de riscos e segurança na fazenda (HSA)',
+        level: 'Intermediário',
+        category: 'Regulations & Grants',
+        definition: 'A statutory safety document every Irish farm must complete and review annually.',
+        exampleEn: 'Keep agitated bulls behind secure barriers and update your Farm Safety Risk Assessment every year.',
+        examplePt: 'Mantenha touros agitados atrás de barreiras seguras e atualize sua Avaliação de Riscos da Fazenda todos os anos.',
+        synonyms: 'Safety statement, HSA compliance',
+        note: 'HSA = Health and Safety Authority of Ireland.'
+      },
+      {
+        id: 'dict-61',
+        word: 'Cross-compliance / Conditionality',
+        pos: 'Noun',
+        ipa: '/krɒs kəmˈplaɪəns/',
+        translation: 'Condicionalidade ambiental e sanitária para recebimento de subsídios',
+        level: 'Avançado',
+        category: 'Regulations & Grants',
+        definition: 'Mandatory environmental, animal welfare, and food safety standards tied to EU CAP payments.',
+        exampleEn: 'A breach of cross-compliance rules during a DAFM inspection can result in a percentage penalty on your BISS payment.',
+        examplePt: 'Uma infração às regras de condicionalidade durante uma inspeção do DAFM pode resultar em desconto percentual no pagamento BISS.',
+        synonyms: 'SMRs & GAEC standards',
+        note: 'BISS = Basic Income Support for Sustainability.'
+      },
+      {
+        id: 'dict-62',
+        word: 'Fodder budget',
+        pos: 'Noun',
+        ipa: '/ˈfɒdər ˈbʌdʒɪt/',
+        translation: 'Orçamento / planejamento de estoque de volumoso para o inverno',
+        level: 'Avançado',
+        category: 'Regulations & Grants',
+        definition: 'A calculation comparing total silage and hay reserves against winter livestock feed demand.',
+        exampleEn: 'Complete a fodder budget in September so you know early if you need to buy extra silage bales.',
+        examplePt: 'Faça um orçamento de forragem em setembro para saber cedo se precisará comprar fardos extras de silagem.',
+        synonyms: 'Winter feed plan, silage reserve calculation',
+        note: 'Invernos longos na Irlanda ("fodder crisis") tornam esse cálculo vital.'
+      }
+    ];
+
+    // =========================================================================
     // 2. ESTADO DA APLICAÇÃO & PERSISTÊNCIA (LOCALSTORAGE)
     // =========================================================================
-    const STORAGE_KEY = 'eireflash_app_state_v1';
+    const STORAGE_KEY = 'eireflash_app_state_v2';
 
     let appState = {
       decks: [],
       activeDeckId: 'irish-agriculture',
       progress: {}, // { [cardId]: { reps, interval, easeFactor, dueDate, lastReviewed } }
+      customDictWords: [], // Palavras criadas pelo usuário no dicionário
+      hardDictIds: [], // IDs das palavras marcadas com estrela para treinar mais
       stats: {
         streak: 1,
         lastStudyDate: new Date().toISOString().split('T')[0],
@@ -1295,6 +2433,16 @@
     let quizScore = 0;
     let quizTotal = 0;
     let quizAnswered = false;
+
+    // Dicionário & Treino Ativo state
+    let dictSubmode = 'browse'; // 'browse' | 'train'
+    let drillMode = 'spelling'; // 'spelling' | 'rapid' | 'cloze'
+    let currentDrillWord = null;
+    let drillHits = 0;
+    let drillStreak = 0;
+    let spellHintLevel = 0;
+    let rapidDirection = 'EN_PT';
+    let drillAnswered = false;
 
     // =========================================================================
     // 3. INICIALIZAÇÃO E CARREGAMENTO
@@ -1331,6 +2479,8 @@
         appState.decks = JSON.parse(JSON.stringify(INITIAL_DECKS));
         saveState();
       }
+      if (!Array.isArray(appState.customDictWords)) appState.customDictWords = [];
+      if (!Array.isArray(appState.hardDictIds)) appState.hardDictIds = [];
     }
 
     function saveState() {
@@ -2165,101 +3315,687 @@
 
     function switchTab(tabName) {
       currentTab = tabName;
-      ['flashcards', 'quiz', 'glossary', 'stats'].forEach(t => {
+      ['flashcards', 'dictionary', 'quiz', 'glossary', 'stats'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`tab-${t}`);
+        if (!view || !btn) return;
         if (t === tabName) {
           view.classList.remove('hidden');
-          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm';
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm shrink-0';
         } else {
           view.classList.add('hidden');
-          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900';
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-slate-900 shrink-0';
         }
       });
 
+      if (tabName === 'dictionary') initDictionaryView();
       if (tabName === 'quiz') generateQuizQuestion();
       if (tabName === 'glossary') renderGlossary();
       if (tabName === 'stats') renderStats();
     }
 
-    function applyTheme() {
-      const html = document.documentElement;
-      const icon = document.getElementById('theme-icon');
-      if (appState.settings.darkMode) {
-        html.classList.add('dark');
-        icon.className = 'fa-solid fa-sun text-amber-400';
-      } else {
-        html.classList.remove('dark');
-        icon.className = 'fa-solid fa-moon';
+    // =========================================================================
+    // 12. MÓDULO AVANÇADO: DICIONÁRIO DE PALAVRAS & TREINO ATIVO (3 MODOS)
+    // =========================================================================
+
+    /**
+     * Unifica todas as fontes de vocabulário:
+     * 1) Base rica do Dicionário Rural Irlandês (62 verbetes detalhados)
+     * 2) Todos os cards dos baralhos existentes (47 cards, incluindo Agricultura Irlandesa + multi-temas)
+     * 3) Palavras personalizadas adicionadas pelo usuário no dicionário
+     */
+    function getUnifiedDictionaryEntries() {
+      const map = new Map();
+
+      // 1. Palavras personalizadas do usuário primeiro
+      appState.customDictWords.forEach(item => {
+        map.set(item.word.toLowerCase(), { ...item, isCustom: true });
+      });
+
+      // 2. Base fixa do Dicionário Rural Irlandês
+      IRISH_DICTIONARY_BASE.forEach(item => {
+        const key = item.word.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { ...item, isCustom: false });
+        }
+      });
+
+      // 3. Integra cards de todos os baralhos (evitando duplicatas exatas)
+      appState.decks.forEach(deck => {
+        deck.cards.forEach(c => {
+          const key = c.term.toLowerCase();
+          if (!map.has(key)) {
+            map.set(key, {
+              id: 'deckcard-' + c.id,
+              word: c.term,
+              pos: c.term.split(' ').length > 2 ? 'Expression / Phrase' : 'Noun / Term',
+              ipa: c.ipa || '',
+              translation: c.translation,
+              level: c.level || 'Intermediário',
+              category: c.category || deck.name,
+              definition: c.note || `Key term from "${deck.name}".`,
+              exampleEn: c.exampleEn,
+              examplePt: c.examplePt || '',
+              synonyms: '',
+              note: c.note || '',
+              isCustom: false
+            });
+          }
+        });
+      });
+
+      return Array.from(map.values());
+    }
+
+    function isWordInAnyFlashcardDeck(wordText) {
+      const target = wordText.toLowerCase().trim();
+      return appState.decks.some(d => d.cards.some(c => c.term.toLowerCase().trim() === target));
+    }
+
+    function initDictionaryView() {
+      populateDictionaryCategories();
+      renderDictionaryList();
+      if (dictSubmode === 'train' && !currentDrillWord) {
+        nextDrillItem();
       }
     }
 
-    document.getElementById('theme-toggle').addEventListener('click', () => {
-      appState.settings.darkMode = !appState.settings.darkMode;
+    function populateDictionaryCategories() {
+      const entries = getUnifiedDictionaryEntries();
+      const catSelect = document.getElementById('dict-category-filter');
+      const currentVal = catSelect.value;
+      const cats = [...new Set(entries.map(e => e.category))].sort();
+
+      catSelect.innerHTML = '<option value="ALL">Todas as Categorias (' + entries.length + ')</option>';
+      cats.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        if (cat === currentVal) opt.selected = true;
+        catSelect.appendChild(opt);
+      });
+    }
+
+    function getFilteredDictionaryEntries() {
+      const all = getUnifiedDictionaryEntries();
+      const query = (document.getElementById('dict-search')?.value || '').toLowerCase().trim();
+      const cat = document.getElementById('dict-category-filter')?.value || 'ALL';
+      const lvl = document.getElementById('dict-level-filter')?.value || 'ALL';
+      const status = document.getElementById('dict-status-filter')?.value || 'ALL';
+
+      return all.filter(entry => {
+        const matchCat = cat === 'ALL' || entry.category === cat;
+        const matchLvl = lvl === 'ALL' || entry.level === lvl;
+
+        let matchStatus = true;
+        const isHard = appState.hardDictIds.includes(entry.id);
+        const inCards = isWordInAnyFlashcardDeck(entry.word);
+
+        if (status === 'HARD') matchStatus = isHard;
+        else if (status === 'IN_CARDS') matchStatus = inCards;
+        else if (status === 'NOT_IN_CARDS') matchStatus = !inCards;
+        else if (status === 'CUSTOM') matchStatus = !!entry.isCustom;
+
+        const matchQuery =
+          !query ||
+          entry.word.toLowerCase().includes(query) ||
+          entry.translation.toLowerCase().includes(query) ||
+          (entry.definition && entry.definition.toLowerCase().includes(query)) ||
+          (entry.synonyms && entry.synonyms.toLowerCase().includes(query)) ||
+          (entry.exampleEn && entry.exampleEn.toLowerCase().includes(query));
+
+        return matchCat && matchLvl && matchStatus && matchQuery;
+      });
+    }
+
+    function onDictFilterChange() {
+      renderDictionaryList();
+      if (dictSubmode === 'train') {
+        nextDrillItem();
+      }
+    }
+
+    function switchDictSubmode(submode) {
+      dictSubmode = submode;
+      const browsePanel = document.getElementById('dict-browse-panel');
+      const trainPanel = document.getElementById('dict-train-panel');
+      const btnBrowse = document.getElementById('dict-sub-browse');
+      const btnTrain = document.getElementById('dict-sub-train');
+
+      if (submode === 'browse') {
+        browsePanel.classList.remove('hidden');
+        trainPanel.classList.add('hidden');
+        btnBrowse.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm transition flex items-center gap-1.5';
+        btnTrain.className = 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center gap-1.5';
+        renderDictionaryList();
+      } else {
+        browsePanel.classList.add('hidden');
+        trainPanel.classList.remove('hidden');
+        btnTrain.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm transition flex items-center gap-1.5';
+        btnBrowse.className = 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition flex items-center gap-1.5';
+        nextDrillItem();
+      }
+    }
+
+    function renderDictionaryList() {
+      const filtered = getFilteredDictionaryEntries();
+      document.getElementById('dict-result-count').textContent = filtered.length;
+      const grid = document.getElementById('dict-entries-grid');
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-2">
+            <p class="font-bold text-slate-700 dark:text-slate-200">Nenhum verbete encontrado para este filtro.</p>
+            <p class="text-xs text-slate-400">Tente limpar a busca ou adicionar esta palavra ao seu dicionário.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(entry => {
+        const isHard = appState.hardDictIds.includes(entry.id);
+        const inCards = isWordInAnyFlashcardDeck(entry.word);
+        const safeWord = entry.word.replace(/'/g, "\\'");
+        const safeEx = (entry.exampleEn || '').replace(/'/g, "\\'");
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3';
+        cardEl.innerHTML = `
+          <div class="space-y-2.5">
+            <!-- Topo: Badges + Ações -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${entry.level === 'Avançado' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'}">${entry.level}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${entry.pos || 'Term'}</span>
+                <span class="text-[11px] text-slate-400 font-medium">${entry.category}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleDictHard('${entry.id}')" title="Marcar/Desmarcar como difícil para treinar" class="w-8 h-8 rounded-lg ${isHard ? 'bg-amber-100 dark:bg-amber-950 text-amber-500' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-amber-500'} flex items-center justify-center transition">
+                  <i class="${isHard ? 'fa-solid' : 'fa-regular'} fa-star text-xs"></i>
+                </button>
+                <button onclick="speakText('${safeWord}')" title="Ouvir pronúncia da palavra" class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 flex items-center justify-center transition">
+                  <i class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Palavra + IPA + Tradução -->
+            <div>
+              <h4 class="text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
+                ${entry.word}
+                ${entry.ipa ? `<span class="font-mono text-xs font-normal text-emerald-600 dark:text-emerald-400 ml-1">${entry.ipa}</span>` : ''}
+              </h4>
+              <p class="text-sm font-bold text-emerald-700 dark:text-emerald-400">${entry.translation}</p>
+              ${entry.definition ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${entry.definition}</p>` : ''}
+            </div>
+
+            <!-- Frase de Exemplo + Tradução Ocultável -->
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exemplo Irlandês</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="speakText('${safeEx}')" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                    <i class="fa-solid fa-play text-[9px]"></i> Ouvir frase
+                  </button>
+                  ${entry.examplePt ? `<button onclick="this.closest('.p-3').querySelector('.dict-ex-pt').classList.toggle('hidden')" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">PT</button>` : ''}
+                </div>
+              </div>
+              <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100">"${entry.exampleEn}"</p>
+              ${entry.examplePt ? `<p class="dict-ex-pt text-xs text-slate-500 dark:text-slate-400 italic">"${entry.examplePt}"</p>` : ''}
+            </div>
+
+            <!-- Sinônimos & Nota Cultural -->
+            ${entry.synonyms ? `<p class="text-[11px] text-slate-500 dark:text-slate-400"><strong class="text-slate-700 dark:text-slate-300">Relacionados:</strong> ${entry.synonyms}</p>` : ''}
+            ${entry.note ? `<p class="text-xs text-amber-800 dark:text-amber-300/90 bg-amber-50/70 dark:bg-amber-950/30 p-2 rounded-lg"><i class="fa-solid fa-lightbulb mr-1 text-amber-500"></i> ${entry.note}</p>` : ''}
+          </div>
+
+          <!-- Rodapé: Enviar para Flashcards SRS -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            ${
+              inCards
+                ? `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-circle-check"></i> Já nos Flashcards</span>`
+                : `<button onclick="sendDictEntryToFlashcards('${entry.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Enviar para Flashcards (+ SRS)</button>`
+            }
+
+            <button onclick="trainSpecificWord('${entry.id}')" class="text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition">
+              Treinar palavra <i class="fa-solid fa-arrow-right ml-0.5"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(cardEl);
+      });
+    }
+
+    function toggleDictHard(entryId) {
+      const idx = appState.hardDictIds.indexOf(entryId);
+      if (idx === -1) {
+        appState.hardDictIds.push(entryId);
+        showToast('Marcada com estrela para treino intensivo!', 'info');
+      } else {
+        appState.hardDictIds.splice(idx, 1);
+      }
       saveState();
-      applyTheme();
-    });
-
-    function syncSettingsUI() {
-      document.getElementById('direction-label').textContent =
-        appState.settings.direction === 'EN_PT' ? 'EN → PT' : 'PT → EN';
-      document.getElementById('voice-accent').value = appState.settings.accent || 'en-IE';
-      document.getElementById('speed-toggle').textContent = `${(appState.settings.speed || 1.0).toFixed(2)}x`;
-
-      document.getElementById('voice-accent').onchange = e => {
-        appState.settings.accent = e.target.value;
-        saveState();
-      };
+      renderDictionaryList();
+      updateDrillStarButton();
     }
 
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
+    function sendDictEntryToFlashcards(entryId) {
+      const all = getUnifiedDictionaryEntries();
+      const entry = all.find(e => e.id === entryId);
+      if (!entry) return;
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+      if (isWordInAnyFlashcardDeck(entry.word)) {
+        showToast('Esta palavra já está nos seus Flashcards!', 'info');
+        return;
+      }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors =
-        type === 'success'
-          ? 'bg-emerald-600 text-white'
-          : type === 'error'
-          ? 'bg-rose-600 text-white'
-          : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
-
-      toast.className = `${colors} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
-      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-info'}"></i><span>${message}</span>`;
-
-      container.appendChild(toast);
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
+      const deck = getActiveDeck();
+      deck.cards.unshift({
+        id: 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        term: entry.word,
+        ipa: entry.ipa || '',
+        translation: entry.translation,
+        level: entry.level || 'Intermediário',
+        category: entry.category || 'Dicionário',
+        exampleEn: entry.exampleEn || entry.word,
+        examplePt: entry.examplePt || '',
+        note: entry.note || entry.definition || ''
       });
 
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      saveState();
+      populateDeckSelector();
+      rebuildStudyQueue();
+      renderDictionaryList();
+      updateDrillSendButton();
+      showToast(`"${entry.word}" enviada para o baralho "${deck.name}"!`, 'success');
     }
 
-    function setupKeyboardShortcuts() {
-      document.addEventListener('keydown', e => {
-        // Ignora atalhos se o usuário estiver digitando em um input/textarea
-        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-        if (currentTab !== 'flashcards') return;
+    function openDictWordModal() {
+      openModal('modal-dict-word');
+    }
 
-        if (e.code === 'Space') {
-          e.preventDefault();
-          flipCard();
-        } else if (e.key.toLowerCase() === 'r') {
-          speakCurrentTerm();
-        } else if (isCardFlipped && ['1', '2', '3', '4'].includes(e.key)) {
-          rateCard(parseInt(e.key, 10));
+    function saveCustomDictWord(e) {
+      e.preventDefault();
+      const word = document.getElementById('dict-in-word').value.trim();
+      const pos = document.getElementById('dict-in-pos').value;
+      const translation = document.getElementById('dict-in-pt').value.trim();
+      const ipa = document.getElementById('dict-in-ipa').value.trim();
+      const category = document.getElementById('dict-in-cat').value.trim() || 'Pessoal';
+      const level = document.getElementById('dict-in-level').value;
+      const definition = document.getElementById('dict-in-def').value.trim();
+      const exampleEn = document.getElementById('dict-in-ex-en').value.trim();
+      const examplePt = document.getElementById('dict-in-ex-pt').value.trim();
+      const synonyms = document.getElementById('dict-in-syn').value.trim();
+      const note = document.getElementById('dict-in-note').value.trim();
+      const alsoCard = document.getElementById('dict-in-also-card').checked;
+
+      const newEntry = {
+        id: 'custom-dict-' + Date.now(),
+        word,
+        pos,
+        ipa,
+        translation,
+        category,
+        level,
+        definition,
+        exampleEn,
+        examplePt,
+        synonyms,
+        note,
+        isCustom: true
+      };
+
+      appState.customDictWords.unshift(newEntry);
+
+      if (alsoCard && !isWordInAnyFlashcardDeck(word)) {
+        const deck = getActiveDeck();
+        deck.cards.unshift({
+          id: 'card-' + Date.now(),
+          term: word,
+          ipa,
+          translation,
+          level,
+          category,
+          exampleEn,
+          examplePt,
+          note: note || definition
+        });
+        populateDeckSelector();
+        rebuildStudyQueue();
+      }
+
+      saveState();
+      e.target.reset();
+      closeModal('modal-dict-word');
+      populateDictionaryCategories();
+      renderDictionaryList();
+      showToast(`Palavra "${word}" salva no seu dicionário!`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // MOTOR DE TREINO ATIVO DO DICIONÁRIO (3 MODOS)
+    // -------------------------------------------------------------------------
+    function trainSpecificWord(entryId) {
+      const all = getUnifiedDictionaryEntries();
+      const found = all.find(e => e.id === entryId);
+      if (!found) return;
+      switchDictSubmode('train');
+      loadDrillWord(found);
+    }
+
+    function setDrillMode(mode) {
+      drillMode = mode;
+      ['spelling', 'rapid', 'cloze'].forEach(m => {
+        const btn = document.getElementById(`drill-btn-${m}`);
+        const panel = document.getElementById(`drill-content-${m}`);
+        if (m === mode) {
+          btn.className = 'drill-mode-btn px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition flex items-center gap-1.5';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'drill-mode-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition flex items-center gap-1.5';
+          panel.classList.add('hidden');
         }
       });
+
+      if (currentDrillWord) loadDrillWord(currentDrillWord);
+      else nextDrillItem();
     }
+
+    function nextDrillItem() {
+      const pool = getFilteredDictionaryEntries();
+      if (pool.length === 0) {
+        showToast('Nenhuma palavra disponível neste filtro para treinar.', 'error');
+        return;
+      }
+
+      // Evita repetir a mesma palavra consecutivamente se houver mais de 1
+      let candidates = pool;
+      if (pool.length > 1 && currentDrillWord) {
+        candidates = pool.filter(w => w.id !== currentDrillWord.id);
+      }
+
+      // Dá peso 2x para palavras marcadas como difíceis
+      const weighted = [];
+      candidates.forEach(item => {
+        weighted.push(item);
+        if (appState.hardDictIds.includes(item.id)) weighted.push(item);
+      });
+
+      const chosen = weighted[Math.floor(Math.random() * weighted.length)];
+      loadDrillWord(chosen);
+    }
+
+    function loadDrillWord(wordObj) {
+      currentDrillWord = wordObj;
+      drillAnswered = false;
+      spellHintLevel = 0;
+
+      document.getElementById('drill-feedback').classList.add('hidden');
+      document.getElementById('drill-level-badge').textContent = wordObj.level;
+      document.getElementById('drill-pos-badge').textContent = wordObj.pos || 'Term';
+      document.getElementById('drill-cat-badge').textContent = wordObj.category;
+
+      updateDrillStarButton();
+      updateDrillSendButton();
+
+      if (drillMode === 'spelling') {
+        document.getElementById('spell-prompt-pt').textContent = wordObj.translation;
+        document.getElementById('spell-prompt-def').textContent = wordObj.definition || wordObj.note || '';
+        const input = document.getElementById('spell-input');
+        input.value = '';
+        input.className = 'w-full px-4 py-3.5 text-center text-lg font-bold rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-emerald-500 focus:outline-none transition';
+        document.getElementById('spell-hint-box').classList.add('hidden');
+        setTimeout(() => speakText(wordObj.word), 200);
+      } else if (drillMode === 'rapid') {
+        document.getElementById('rapid-answer-box').classList.add('hidden');
+        document.getElementById('rapid-reveal-btn').classList.remove('hidden');
+        document.getElementById('rapid-eval-btns').classList.add('hidden');
+
+        if (rapidDirection === 'EN_PT') {
+          document.getElementById('rapid-front-text').textContent = wordObj.word;
+          document.getElementById('rapid-ipa').textContent = wordObj.ipa || '';
+          document.getElementById('rapid-ipa').classList.remove('hidden');
+          document.getElementById('rapid-back-text').textContent = wordObj.translation;
+        } else {
+          document.getElementById('rapid-front-text').textContent = wordObj.translation;
+          document.getElementById('rapid-ipa').classList.add('hidden');
+          document.getElementById('rapid-back-text').textContent = `${wordObj.word} ${wordObj.ipa || ''}`;
+        }
+        document.getElementById('rapid-example-en').textContent = `"${wordObj.exampleEn}"`;
+        document.getElementById('rapid-example-pt').textContent = wordObj.examplePt ? `"${wordObj.examplePt}"` : '';
+      } else if (drillMode === 'cloze') {
+        renderClozeExercise(wordObj);
+      }
+    }
+
+    function updateDrillStarButton() {
+      if (!currentDrillWord) return;
+      const btn = document.getElementById('drill-star-btn');
+      const isHard = appState.hardDictIds.includes(currentDrillWord.id);
+      if (isHard) {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 text-xs font-bold transition flex items-center gap-1';
+        btn.innerHTML = '<i class="fa-solid fa-star"></i> <span>Marcada</span>';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-100 text-slate-500 text-xs font-bold transition flex items-center gap-1';
+        btn.innerHTML = '<i class="fa-regular fa-star"></i> <span>Treinar mais</span>';
+      }
+    }
+
+    function toggleCurrentDrillHard() {
+      if (currentDrillWord) toggleDictHard(currentDrillWord.id);
+    }
+
+    function updateDrillSendButton() {
+      if (!currentDrillWord) return;
+      const btn = document.getElementById('drill-send-card-btn');
+      if (isWordInAnyFlashcardDeck(currentDrillWord.word)) {
+        btn.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> <span>Já nos Flashcards</span>';
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-clone text-emerald-600"></i> <span>Enviar p/ Flashcards SRS</span>';
+      }
+    }
+
+    function sendCurrentDrillToFlashcards() {
+      if (currentDrillWord) sendDictEntryToFlashcards(currentDrillWord.id);
+    }
+
+    function speakDrillWord() {
+      if (currentDrillWord) speakText(currentDrillWord.word);
+    }
+
+    // --- MODO 1: ESCRITA / DITADO ---
+    function normalizeForSpelling(str) {
+      return str
+        .toLowerCase()
+        .replace(/\(.*?\)/g, '') // remove siglas entre parênteses ex: (SCC)
+        .split('/')[0] // aceita a primeira variação se houver barra
+        .replace(/[^a-z0-9\s-]/g, '')
+        .trim();
+    }
+
+    function checkSpellingAnswer() {
+      if (!currentDrillWord) return;
+      const userRaw = document.getElementById('spell-input').value.trim();
+      if (!userRaw) return;
+
+      const userClean = normalizeForSpelling(userRaw);
+      // Aceita qualquer variação separada por "/" ou o termo completo sem parênteses
+      const validVariants = currentDrillWord.word
+        .split('/')
+        .map(part => part.replace(/\(.*?\)/g, '').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim())
+        .filter(Boolean);
+
+      const fullClean = currentDrillWord.word.replace(/\(.*?\)/g, '').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim();
+      validVariants.push(fullClean);
+
+      const isCorrect = validVariants.includes(userClean);
+      const input = document.getElementById('spell-input');
+      const feedback = document.getElementById('drill-feedback');
+      feedback.classList.remove('hidden');
+
+      if (isCorrect) {
+        if (!drillAnswered) {
+          drillHits++;
+          drillStreak++;
+          drillAnswered = true;
+          updateDrillScoreboard();
+        }
+        input.className = 'w-full px-4 py-3.5 text-center text-lg font-bold rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border-2 border-emerald-500 text-emerald-800 dark:text-emerald-200 focus:outline-none';
+        feedback.className = 'p-4 rounded-2xl text-xs sm:text-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+        feedback.innerHTML = `<strong>Perfeito!</strong> <span class="font-mono">${currentDrillWord.word}</span> ${currentDrillWord.ipa || ''}<br/>Exemplo: <em>"${currentDrillWord.exampleEn}"</em>`;
+        speakText(currentDrillWord.word);
+      } else {
+        drillStreak = 0;
+        updateDrillScoreboard();
+        input.className = 'w-full px-4 py-3.5 text-center text-lg font-bold rounded-2xl bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-500 text-rose-800 dark:text-rose-200 focus:outline-none';
+        feedback.className = 'p-4 rounded-2xl text-xs sm:text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200';
+        feedback.innerHTML = `<strong>Quase lá!</strong> Verifique a ortografia ou peça uma dica de letra abaixo.`;
+      }
+    }
+
+    function revealSpellingHint() {
+      if (!currentDrillWord) return;
+      const target = currentDrillWord.word.split('/')[0].replace(/\(.*?\)/g, '').trim();
+      spellHintLevel = Math.min(target.length, spellHintLevel + 2);
+
+      const masked = target
+        .split('')
+        .map((ch, idx) => (ch === ' ' || idx < spellHintLevel ? ch : '_'))
+        .join(' ');
+
+      const hintBox = document.getElementById('spell-hint-box');
+      hintBox.textContent = masked;
+      hintBox.classList.remove('hidden');
+    }
+
+    function revealSpellingFull() {
+      if (!currentDrillWord) return;
+      drillStreak = 0;
+      drillAnswered = true;
+      updateDrillScoreboard();
+
+      const input = document.getElementById('spell-input');
+      input.value = currentDrillWord.word;
+      const feedback = document.getElementById('drill-feedback');
+      feedback.classList.remove('hidden');
+      feedback.className = 'p-4 rounded-2xl text-xs sm:text-sm bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200';
+      feedback.innerHTML = `<strong>Resposta:</strong> ${currentDrillWord.word} (${currentDrillWord.translation})<br/><em>"${currentDrillWord.exampleEn}"</em>`;
+      speakText(currentDrillWord.word);
+    }
+
+    // --- MODO 2: TRADUÇÃO RÁPIDA ---
+    function toggleRapidDirection() {
+      rapidDirection = rapidDirection === 'EN_PT' ? 'PT_EN' : 'EN_PT';
+      document.getElementById('rapid-dir-label').textContent =
+        rapidDirection === 'EN_PT' ? 'Inglês → Português' : 'Português → Inglês';
+      if (currentDrillWord) loadDrillWord(currentDrillWord);
+    }
+
+    function revealRapidDrill() {
+      document.getElementById('rapid-answer-box').classList.remove('hidden');
+      document.getElementById('rapid-reveal-btn').classList.add('hidden');
+      document.getElementById('rapid-eval-btns').classList.remove('hidden');
+      if (currentDrillWord) speakText(currentDrillWord.word);
+    }
+
+    function scoreRapidDrill(knewIt) {
+      if (knewIt) {
+        drillHits++;
+        drillStreak++;
+      } else {
+        drillStreak = 0;
+        if (currentDrillWord && !appState.hardDictIds.includes(currentDrillWord.id)) {
+          appState.hardDictIds.push(currentDrillWord.id);
+          saveState();
+        }
+      }
+      updateDrillScoreboard();
+      nextDrillItem();
+    }
+
+    // --- MODO 3: PREENCHER LACUNAS NO CONTEXTO (CLOZE) ---
+    function renderClozeExercise(wordObj) {
+      const cleanTerm = wordObj.word.split('/')[0].replace(/\(.*?\)/g, '').trim();
+      const sentence = wordObj.exampleEn || '';
+
+      // Substitui o termo na frase por lacuna (case-insensitive)
+      const escaped = cleanTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'gi');
+      let clozeText = sentence.replace(regex, '____________');
+
+      // Fallback caso o termo apareça flexionado (ex: plural ou gerúndio)
+      if (clozeText === sentence) {
+        const root = cleanTerm.slice(0, Math.max(4, cleanTerm.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const rootRegex = new RegExp(`\\b${root}[a-z]*\\b`, 'gi');
+        clozeText = sentence.replace(rootRegex, '____________');
+      }
+
+      document.getElementById('cloze-sentence').textContent = `"${clozeText}"`;
+      document.getElementById('cloze-translation-hint').textContent = wordObj.examplePt
+        ? `Contexto: "${wordObj.examplePt}"`
+        : `Significado: ${wordObj.translation}`;
+
+      // Monta 4 opções (1 correta + 3 distratores)
+      const all = getUnifiedDictionaryEntries();
+      const distractors = all
+        .filter(e => e.id !== wordObj.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      const choices = [wordObj, ...distractors].sort(() => Math.random() - 0.5);
+      const container = document.getElementById('cloze-options');
+      container.innerHTML = '';
+
+      choices.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 bg-slate-50 dark:bg-slate-800/70 font-bold text-sm text-left transition flex items-center justify-between';
+        btn.innerHTML = `<span>${opt.word}</span><span class="text-[11px] font-normal text-slate-400">${opt.pos || ''}</span>`;
+        btn.onclick = () => checkClozeChoice(btn, opt.id === wordObj.id, wordObj);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkClozeChoice(btn, isCorrect, wordObj) {
+      if (drillAnswered) return;
+      drillAnswered = true;
+
+      const feedback = document.getElementById('drill-feedback');
+      feedback.classList.remove('hidden');
+
+      if (isCorrect) {
+        drillHits++;
+        drillStreak++;
+        btn.className = 'p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 font-bold text-sm text-left flex items-center justify-between';
+        btn.innerHTML = `<span>${wordObj.word}</span><i class="fa-solid fa-circle-check text-emerald-600"></i>`;
+        feedback.className = 'p-4 rounded-2xl text-xs sm:text-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+        feedback.innerHTML = `<strong>Correto!</strong> "${wordObj.exampleEn}" (${wordObj.translation})`;
+      } else {
+        drillStreak = 0;
+        btn.className = 'p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 font-bold text-sm text-left flex items-center justify-between';
+        btn.innerHTML = `<span>${btn.querySelector('span').textContent}</span><i class="fa-solid fa-circle-xmark text-rose-600"></i>`;
+        feedback.className = 'p-4 rounded-2xl text-xs sm:text-sm bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200';
+        feedback.innerHTML = `<strong>Resposta certa:</strong> ${wordObj.word} — ${wordObj.translation}`;
+      }
+
+      updateDrillScoreboard();
+      speakText(wordObj.exampleEn);
+    }
+
+    function updateDrillScoreboard() {
+      document.getElementById('drill-hits').textContent = drillHits;
+      document.getElementById('drill-streak').textContent = drillStreak;
+    }
+
+    // Enter no input de ditado verifica a resposta
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && document.activeElement?.id === 'spell-input') {
+        e.preventDefault();
+        if (drillAnswered) nextDrillItem();
+        else checkSpellingAnswer();
+      }
+    });
 
     // Inicializa ao carregar a página
     window.addEventListener('DOMContentLoaded', initApp);
